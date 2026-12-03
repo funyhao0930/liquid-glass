@@ -42,6 +42,12 @@
   } else {
     if (q.has('bare')) bar.remove()
     document.documentElement.setAttribute('data-theme', theme)
+    // &host：模擬設計系統頁的卡片框（body 透明、底色由外層給），&nostage 再把預覽自己的舞台底色拿掉
+    if (q.has('host') || q.has('nostage')) {
+      var hs = document.createElement('style')
+      hs.textContent = 'html,body{background:transparent!important}' + (q.has('nostage') ? ' .stage{background:transparent!important}' : '')
+      document.head.appendChild(hs)
+    }
     var s = document.createElement('script')
     s.src = '../project/components/bundle.js'
     s.onload = function () {

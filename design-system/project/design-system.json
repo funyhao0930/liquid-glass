@@ -18,8 +18,8 @@
   },
   "lastChange": {
     "by": "Claude",
-    "at": "2026-12-03T10:19:15Z",
+    "at": "2026-12-03T10:36:38Z",
     "via": "Claude Code",
-    "note": "修預覽：玻璃背景格線改 DOM 線條（閃光整片亮）、ActionButton 文字跑版、ButtonGroup 加大與點陣圖示、GlassSearch 層與結果補圖示"
+    "note": "預覽舞台鋪上 lumen-surface 底色：設計系統頁的卡片框沒有底色，玻璃底下取到純黑，按壓閃光亮不起來"
   }
 }

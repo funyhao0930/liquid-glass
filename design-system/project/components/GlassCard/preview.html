@@ -6,7 +6,8 @@
 <title>GlassCard</title>
 <style>
   body { margin: 0; }
-  .stage { position: relative; isolation: isolate; min-height: 240px; display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; padding: 24px; overflow: hidden; box-sizing: border-box; }
+  /* 舞台自己鋪不透明的底色：玻璃拍的是 body 以下的畫面，設計系統頁會把 body 設成透明，沒有這層底，玻璃中間就是一塊黑 */
+  .stage { background: var(--lumen-surface); position: relative; isolation: isolate; min-height: 240px; display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; padding: 24px; overflow: hidden; box-sizing: border-box; }
   /* 格線用一般的 DOM 線條：玻璃拍下背後畫面時讀不到漸層的 opacity，用漸層畫的線會在玻璃裡變成全白 */
   .bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
   .bg i { position: absolute; background: var(--lumen-ink); opacity: .08; }
