@@ -1,0 +1,26 @@
+<!-- @dsCard group="Pixel" height=240 subtitle="點陣圖示" -->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>PixelIcon</title>
+<style>
+  body { margin: 0; }
+  .wrap { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 12px 8px; padding: 20px 24px; color: var(--lumen-ink); font: 11px/1.3 var(--lumen-font-mono); }
+  .cell { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--lumen-ink-muted); }
+  .cell svg { color: var(--lumen-pixel-on); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var L = window.Lumen, h = L.React.createElement
+  L.enable()
+  var names = ['moon', 'sun', 'spark', 'close', 'check', 'plus', 'bell', 'home', 'search', 'settings', 'user', 'clock', 'pin',
+    'calendar', 'arrow-left', 'arrow-right', 'play', 'pause', 'volume', 'chevron-down', 'chevron-right', 'alert', 'info', 'more', 'trash', 'edit']
+  L.render(document.getElementById('root'), h('div', { className: 'wrap' }, names.map(function (n) {
+    return h('div', { key: n, className: 'cell' }, h(L.PixelIcon, { name: n, size: 32 }), n)
+  })))
+</script>
+</body>
+</html>

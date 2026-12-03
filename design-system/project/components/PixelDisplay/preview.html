@@ -1,0 +1,35 @@
+<!-- @dsCard group="Pixel" height=200 subtitle="點陣字顯示" -->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>PixelDisplay</title>
+<style>
+  body { margin: 0; }
+  .wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding: 24px; color: var(--lumen-ink); }
+  .row { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .note { font: 12px/1.4 var(--lumen-font-sans); color: var(--lumen-ink-muted); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  var L = window.Lumen, h = L.React.createElement
+  L.enable()
+  function Clock() {
+    var s = L.React.useState(new Date())
+    L.React.useEffect(function () { var t = setInterval(function () { s[1](new Date()) }, 1000); return function () { clearInterval(t) } }, [])
+    var d = s[0], p = function (n) { return (n < 10 ? '0' : '') + n }
+    return h(L.PixelDisplay, { value: p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()), size: 44, lit: true, label: '現在時間' })
+  }
+  L.render(document.getElementById('root'), h('div', { className: 'wrap' },
+    h(Clock),
+    h('div', { className: 'row' },
+      h(L.PixelDisplay, { value: '+23', size: 28 }),
+      h(L.PixelDisplay, { value: 'NIGHT', size: 28 }),
+      h(L.PixelDisplay, { value: '82%', size: 28, ghost: false })),
+    h('div', { className: 'note' }, '上：lit（光色亮點）· 下：預設、ghost=false（不留殘影）')
+  ))
+</script>
+</body>
+</html>

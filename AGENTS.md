@@ -34,6 +34,20 @@ Agents that only *use* the kit in another project: read `skills/liquid-glass/SKI
 - `pnpm build` must pass (prerenders every page in both languages and runs `scripts/verify-static-build.mjs`). Deploy: Cloudflare Pages, output `.output/public`.
 - pnpm only. Generated: `src/routeTree.gen.ts`, `public/llms*.txt`, `public/docs`, `public/tr`, `public/r` (gitignored).
 
+## Lumen look (this fork)
+
+This fork (branch `lumen`) adds Lumen, an opt-in look: a page light whose direction and colour follow the theme (night = `data-theme="dark"`, moonlight `#8f8cff` from 200°; day = `"light"`, sunlight `#ffa50f` from 20°; Lumen angles are 0° up, clockwise), warm surfaces, dot-matrix icons and Doto on numbers. The docs site, its demos and the registry never use it: with Lumen off, every page and every `/r/*.json` file is what upstream ships.
+
+| Path | What |
+| --- | --- |
+| `src/components/lumen/` | Lumen's own files, not shipped through the registry: `lumen.css` (tokens under `:root[data-lumen]`, all `--lumen-*`, plus the `--glass-light-*` variables per theme), `pixel-icon.tsx`, `pixel-display.tsx`, `theme-toggle.tsx` (its knob is a `GlassLayer` with `pull={false}`; dragging it drives the light through `engine.setSource` and `lumenControls`), `lumen-icons.tsx` (the dot-matrix set for `GlassIconContext`). |
+| `lumen-bundle/`, `vite.lumen.config.ts` | `pnpm build:lumen` builds `design-system/project/components/bundle.js`: one IIFE (`window.Lumen`) with React 19, the whole kit, Lumen and the CSS. Pages that load it build elements with `Lumen.React` and mount with `Lumen.render`, never the host's `window.React`. |
+| `design-system/project/` | The "Lumen Liquid Glass" design system (a claude.ai Design System artifact): `README.md`, `tokens.json`, `components/<Name>/README.md` + `preview.html`, the bundle. `design-system/dev/preview.html?c=<Name>&theme=dark\|light` (or `?all`) renders previews locally; `dev/check.html` is the light check page. |
+
+- Changes to upstream files are hooks marked `// LUMEN:` (`engine.ts`, `controls/glass/runtime.ts` and `tokens.ts`, the `GlassIcon` slot in `glass-layer.tsx` and its call sites, `data-glass-num` in `RangeSlider.tsx`). Each must leave the output unchanged when its input is absent: no `--glass-light-*` variables on `<html>`, no `GlassIconContext` provider, no `data-lumen`. Keep them small so upstream merges stay easy.
+- The engine reads the host's `--glass-tint` and `--glass-surface`: Lumen tokens never use those names (everything is `--lumen-*`).
+- Lumen copy (design-system pages, Lumen components) is Traditional Chinese; the EN/TR rule covers the docs site only.
+
 ## Forge
 
 The project also opens in Forge. Forge docs live in the `forge` MCP server: call `get_forge_docs` with topic `components`, `story-docs` or `site-meta` before Forge-specific work.

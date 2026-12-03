@@ -1,0 +1,55 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Lumen Liquid Glass — 封面</title>
+<style>
+  body { margin: 0; background: var(--lumen-surface); }
+  .cover { position: relative; width: 960px; height: 288px; overflow: hidden; background: var(--lumen-surface); }
+  .cover svg { position: absolute; left: 0; top: 0; }
+  .moon { fill: var(--lumen-moon); }
+  .sun { fill: var(--lumen-sun); }
+  .core { fill: var(--lumen-rim-core); }
+  .dot { fill: var(--lumen-on-rim); }
+  .block { rx: var(--lumen-radius-toggle, 28px); }
+  .px { rx: var(--lumen-radius-xs, 2px); }
+  .text { position: absolute; left: 48px; bottom: 32px; max-width: 880px; }
+  .name { margin: 0; font: 800 64px/0.95 var(--lumen-font-display); color: var(--lumen-ink); letter-spacing: 0; white-space: nowrap; }
+  .tag { margin: 16px 0 0; font: 400 14px/1.4 var(--lumen-font-sans); color: var(--lumen-ink-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+  <!--
+    blocks: lumen-moon 392×112、lumen-rim-core 112×112、lumen-sun 440×112（上緣與右緣出血），角是 lumen-radius-toggle
+    arrangement: 頂端一條不等寬的色帶（名字太寬，走 top-band 骨架），左夜右晝，中間一塊 rim-core 當過渡，跟 ThemeToggle 的月→日同方向
+    pattern: 點陣方格，因為整個系統的辨識就是點陣（PixelIcon、PixelDisplay、Doto）；4×12 顆 lumen-on-rim 的點跨過三塊色塊的交界
+    scales: 點 12px、間距 lumen-space-5（24px），圓角 lumen-radius-xs；色塊間距 lumen-space-4（16px）
+  -->
+  <svg width="960" height="140" viewBox="0 0 960 140" aria-hidden="true">
+    <rect class="moon block" x="-28" y="-28" width="420" height="140" />
+    <rect class="core block" x="408" y="-28" width="112" height="140" />
+    <rect class="sun block" x="536" y="-28" width="452" height="140" />
+    <g id="dots"></g>
+  </svg>
+  <div class="text">
+    <p class="name">Lumen Liquid Glass</p>
+    <p class="tag">以 liquid-glass 為底：夜裡月光從左下照來，白天陽光從右上照來，圖示與數字都是點陣。</p>
+  </div>
+</div>
+<script>
+  if (window.Lumen) window.Lumen.enable()
+  // 點陣：4 列 × 12 行，起點對齊 24px 格，跨過三塊色塊；越往右越疏，像月光散開成日光
+  var g = document.getElementById('dots'), NS = 'http://www.w3.org/2000/svg'
+  for (var r = 0; r < 4; r++) for (var c = 0; c < 12; c++) {
+    if ((c + r) % 3 === 2 && c > 5) continue
+    var x = 300 + c * 24, y = 14 + r * 24
+    if ((x >= 392 && x + 12 <= 408) || (x >= 520 && x + 12 <= 536)) continue
+    var d = document.createElementNS(NS, 'rect')
+    d.setAttribute('class', 'dot px'); d.setAttribute('x', x); d.setAttribute('y', y); d.setAttribute('width', 12); d.setAttribute('height', 12)
+    g.appendChild(d)
+  }
+</script>
+</body>
+</html>

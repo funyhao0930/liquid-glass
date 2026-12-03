@@ -1,0 +1,43 @@
+<!-- @dsCard group="Pixel" height=260 subtitle="夜／晝切換，帶著光一起轉" -->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>ThemeToggle</title>
+<style>
+  body { margin: 0; }
+  .stage { position: relative; isolation: isolate; min-height: 260px; display: flex; align-items: center; justify-content: center; gap: 32px; flex-wrap: wrap; padding: 24px; overflow: hidden; }
+  .bg { position: absolute; inset: 0; z-index: -1; color: var(--lumen-ink); background-image: linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px); background-size: 24px 24px; opacity: .08; }
+  .word { position: absolute; left: 16px; top: 10px; z-index: -1; font: 800 56px/1 var(--lumen-font-display); color: var(--lumen-ink); opacity: .22; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .hint { font: 12px/1.4 var(--lumen-font-sans); color: var(--lumen-ink-muted); }
+</style>
+</head>
+<body>
+<div class="stage"><div class="bg"></div><div class="word" id="word">NIGHT</div><div id="root"></div></div>
+<script>
+  var L = window.Lumen, h = L.React.createElement
+  L.enable()
+  var html = document.documentElement
+  function isDay() { return html.getAttribute('data-theme') === 'light' }
+  function Demo() {
+    var s = L.React.useState(isDay())
+    // 頁面切換夜／晝時跟著換（不播動畫的那種切換由頁面負責）
+    L.React.useEffect(function () {
+      var mo = new MutationObserver(function () { s[1](isDay()); document.getElementById('word').textContent = isDay() ? 'DAY' : 'NIGHT' })
+      mo.observe(html, { attributes: true, attributeFilter: ['data-theme'] })
+      document.getElementById('word').textContent = isDay() ? 'DAY' : 'NIGHT'
+      return function () { mo.disconnect() }
+    }, [])
+    return h('div', { style: { display: 'flex', gap: 32, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' } },
+      h('div', { className: 'col' },
+        h(L.ThemeToggle, { checked: s[0], onChange: function (day) { s[1](day); L.setTheme(day ? 'day' : 'night') } }),
+        h('span', { className: 'hint' }, '點一下或拖動旋鈕')),
+      h('div', { className: 'col' },
+        h(L.ThemeToggle, { size: 'sm', checked: s[0], drivesLight: false, label: '淺色模式（小）', onChange: function (day) { s[1](day); L.setTheme(day ? 'day' : 'night') } }),
+        h(L.GlassButton, null, '看光邊')))
+  }
+  L.render(document.getElementById('root'), h(Demo))
+</script>
+</body>
+</html>
