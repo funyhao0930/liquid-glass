@@ -18,8 +18,8 @@
   },
   "lastChange": {
     "by": "Claude",
-    "at": "2026-12-03T10:36:38Z",
+    "at": "2026-12-03T12:47:55Z",
     "via": "Claude Code",
-    "note": "預覽舞台鋪上 lumen-surface 底色：設計系統頁的卡片框沒有底色，玻璃底下取到純黑，按壓閃光亮不起來"
+    "note": "RangeSlider 按住時的玻璃縮小到 197 × 98（liquid 原本 245 × 120）"
   }
 }

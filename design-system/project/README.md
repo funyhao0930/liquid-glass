@@ -1,4 +1,4 @@
-Lumen Liquid Glass 以 liquid-glass 的玻璃元件為底，只在上面加兩件事：一道會隨夜晝換方向與顏色的光，和一套點陣語言。夜裡藍紫月光從左下照來，白天琥珀陽光從右上照來；圖示、數字與夜晝開關都是點陣。玻璃本身怎麼折射、怎麼彈、怎麼變形，全部照 liquid-glass 原樣。
+Lumen Liquid Glass 以 liquid-glass 的玻璃元件為底，只在上面加兩件事：一道會隨夜晝換方向與顏色的光，和一套點陣語言。夜裡藍紫月光從左下照來，白天琥珀陽光從右上照來；圖示、數字與夜晝開關都是點陣。玻璃本身怎麼折射、怎麼彈、怎麼變形，全部照 liquid-glass 原樣；唯一的例外是 RangeSlider 按住時的玻璃縮小到約八成。
 
 ## 基礎：玻璃是 liquid-glass 的
 
@@ -56,7 +56,7 @@ Lumen Liquid Glass 以 liquid-glass 的玻璃元件為底，只在上面加兩�
 
 ## 動態
 
-- 彈簧、膨脹、拖曳的手感全部是 liquid 的，不要另外加 CSS transition 在玻璃上。
+- 彈簧、膨脹、拖曳的手感全部是 liquid 的，不要另外加 CSS transition 在玻璃上。RangeSlider 按住時的玻璃是 197 × 98 設計單位（liquid 原本 245 × 120），其餘照原樣。
 - Lumen 自己的動態只有兩個：ThemeToggle（旋鈕剛性 225／阻尼 21，光 110／13，點陣月亮散開再聚成太陽）與 PixelDisplay 換數字時的逐點換亮（每顆 14ms）。
 - `prefers-reduced-motion` 時：點陣不閃、不逐點換亮，ThemeToggle 直接到位。
 

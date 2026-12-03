@@ -40,6 +40,8 @@ export type RangeSliderProps = {
   motionSmoothing?: number
   pressSpeed?: number
   pressBounce?: number
+  /** LUMEN: the held glass's size in the slider's design units (the track is 32 tall). Defaults to liquid's 245 × 120. */
+  pressedSize?: { w: number; h: number }
 }
 
 // The hero slider's design units (params.ts / engine.ts).
@@ -73,6 +75,7 @@ export function RangeSlider({
   motionSmoothing = 30,
   pressSpeed = PRESS.omega,
   pressBounce = 1 - PRESS.zeta,
+  pressedSize = LENS,
 }: RangeSliderProps) {
   const [current, setCurrent] = useSyncedState(value, onChange)
   const [areaRef, { width: areaW }] = useElementSize<HTMLDivElement>()
@@ -88,7 +91,7 @@ export function RangeSlider({
 
   const glassCenter = () => {
     const s = sim.current
-    const lens = pressedLens(s.press.x, REST, LENS, restFrost, optics)
+    const lens = pressedLens(s.press.x, REST, pressedSize, restFrost, optics)
     const pc = saturate(s.press.x)
     const inset = lens.hx * (1 - 0.44 * pc)
     return { lens, x: Math.min(length - inset, Math.max(inset, s.value.x * length - PRESS_LEAD * pc)) }

@@ -30,6 +30,7 @@ function Brightness() {
 | `startIcon` / `endIcon` | `'sun' \| 'moon' \| 'plus' \| 'minus' \| 'check' \| 'close' \| 'search' \| 'arrow-right' \| 'chevron-down' \| 'settings' \| 'bell' \| 'volume' \| 'sparkle' \| 'none'` | | 兩端的圖示 |
 | `showValue` | `boolean` | 顯示 | 是否在右上顯示數值 |
 | `restFrost` | `number` | `1` | 靜止時：1 是平的白色膠囊，0 是透明玻璃 |
+| `pressedSize` | `{ w, h }` | `{ w: 197, h: 98 }` | 按住時玻璃的大小，單位是滑桿的設計單位（軌道高 32；md 1 單位 = 0.375px）。Lumen 預設約是 liquid 原本 245 × 120 的八成 |
 
 另有 `theme`、`refraction`、`dispersion`、`rimIntensity`、`magnification`、`motionStretch`、`motionSmoothing`、`pressSpeed`、`pressBounce`，是進階的玻璃手感微調。寬度由外層容器決定。
 
@@ -37,6 +38,7 @@ function Brightness() {
 
 - 填滿色跟隨頁面光源：夜間是月光的藍紫，白天是日光的琥珀。
 - 數值用 Doto 點陣字（標了 `data-glass-num`）。
+- 按住時的玻璃比 liquid 原本小一點（197 × 98，原本 245 × 120），`Lumen.LUMEN_SLIDER_PRESSED` 是這組數字。在 React 專案直接用 liquid 的 `RangeSlider` 時，自己傳 `pressedSize={{ w: 197, h: 98 }}`。
 - 兩端的 `startIcon`／`endIcon` 維持控制項原本的圖示，不會換成點陣。
 
 ## 注意

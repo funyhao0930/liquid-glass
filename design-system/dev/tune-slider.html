@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RangeSlider 按住大小調整</title>
+<style>
+  body { margin: 0; font: 14px/1.5 var(--lumen-font-sans, system-ui), sans-serif; background: var(--lumen-surface); color: var(--lumen-ink); }
+  .wrap { display: grid; grid-template-columns: 300px 1fr; min-height: 100vh; }
+  .panel { padding: 24px; border-right: 1px solid color-mix(in srgb, currentColor 12%, transparent); display: flex; flex-direction: column; gap: 20px; }
+  .panel h1 { margin: 0; font-size: 16px; }
+  .panel p { margin: 0; color: var(--lumen-ink-muted); font-size: 13px; }
+  label.row { display: grid; gap: 6px; }
+  .row .top { display: flex; justify-content: space-between; font-size: 13px; }
+  .row .top b { font-family: var(--lumen-font-mono, monospace); font-weight: 500; }
+  input[type=range] { width: 100%; accent-color: var(--lumen-rim); }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  button.b { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 8px; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); background: none; color: inherit; cursor: pointer; }
+  pre { margin: 0; padding: 12px; border-radius: 8px; background: var(--lumen-surface-sunken); font: 12px/1.5 var(--lumen-font-mono, monospace); white-space: pre-wrap; }
+  .stage { position: relative; isolation: isolate; background: var(--lumen-surface); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+  .bg i { position: absolute; background: var(--lumen-ink); opacity: .08; }
+  .word { position: absolute; left: 16px; top: 10px; z-index: -1; font: 800 56px/1 var(--lumen-font-display); color: var(--lumen-ink); opacity: .22; }
+  .w { width: 400px; display: flex; flex-direction: column; gap: 28px; }
+  .hint { position: absolute; bottom: 16px; left: 0; right: 0; text-align: center; color: var(--lumen-ink-muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <h1>RangeSlider 按住時的玻璃</h1>
+    <p>拖下面兩條調整，然後在右邊的滑桿上按住（或按住拖動）看大小。單位是滑桿的設計單位：軌道高 32；md 尺寸 1 單位 = 0.375px。</p>
+    <label class="row"><span class="top">寬 <b id="wv"></b></span><input id="w" type="range" min="132" max="260" step="1"></label>
+    <label class="row"><span class="top">高 <b id="hv"></b></span><input id="h" type="range" min="68" max="130" step="1"></label>
+    <label class="row"><span class="top"><span><input id="lock" type="checkbox"> 寬高等比例縮放</span></span></label>
+    <div class="btns">
+      <button class="b" id="orig" type="button">liquid 原本（245 × 120）</button>
+      <button class="b" id="theme" type="button">換晝</button>
+    </div>
+    <pre id="out"></pre>
+    <p>調好之後把上面這段數字告訴我就好。</p>
+  </div>
+  <div class="stage"><div class="bg"></div><div class="word">40</div><div id="root"></div><div class="hint">在滑桿上按住看按下的大小</div></div>
+</div>
+<script>
+  // 每次都拿最新的 bundle（避免瀏覽器快取舊版）
+  var bs = document.createElement('script'); bs.src = '../project/components/bundle.js?t=' + Date.now(); bs.onload = start; document.head.appendChild(bs)
+  function start() {
+  var L = window.Lumen, h = L.React.createElement, useState = L.React.useState
+  L.enable()
+  ;(function (bg) { for (var i = 1; i < 80; i++) { var a = document.createElement('i'), b = document.createElement('i')
+    a.style.cssText = 'left:0;right:0;height:1px;top:' + i * 24 + 'px'; b.style.cssText = 'top:0;bottom:0;width:1px;left:' + i * 24 + 'px'
+    bg.appendChild(a); bg.appendChild(b) } })(document.querySelector('.bg'))
+
+  var REST = { w: 132, h: 68 }, ORIG = { w: 245, h: 120 }
+  var size = { w: ORIG.w, h: ORIG.h }
+  try { var saved = JSON.parse(localStorage.getItem('lumen-tune-slider') || 'null'); if (saved && saved.w && saved.h) size = saved } catch (e) {}
+  var setSize = null
+  var W = document.getElementById('w'), H = document.getElementById('h'), lock = document.getElementById('lock')
+
+  function show() {
+    W.value = size.w; H.value = size.h
+    document.getElementById('wv').textContent = size.w + '（md ' + (size.w * 0.375).toFixed(0) + 'px，原本 245）'
+    document.getElementById('hv').textContent = size.h + '（md ' + (size.h * 0.375).toFixed(0) + 'px，原本 120）'
+    var pct = Math.round(size.w / ORIG.w * 100)
+    document.getElementById('out').textContent = 'pressedSize: { w: ' + size.w + ', h: ' + size.h + ' }\n約是原本的 ' + pct + '%（寬）、' + Math.round(size.h / ORIG.h * 100) + '%（高）'
+    try { localStorage.setItem('lumen-tune-slider', JSON.stringify(size)) } catch (e) {}
+    if (setSize) setSize({ w: size.w, h: size.h })
+  }
+  W.oninput = function () {
+    var w = +W.value
+    if (lock.checked) size = { w: w, h: Math.round(REST.h + (w - REST.w) * (ORIG.h - REST.h) / (ORIG.w - REST.w)) }
+    else size = { w: w, h: size.h }
+    show()
+  }
+  H.oninput = function () {
+    var hh = +H.value
+    if (lock.checked) size = { w: Math.round(REST.w + (hh - REST.h) * (ORIG.w - REST.w) / (ORIG.h - REST.h)), h: hh }
+    else size = { w: size.w, h: hh }
+    show()
+  }
+  document.getElementById('orig').onclick = function () { size = { w: ORIG.w, h: ORIG.h }; show() }
+  document.getElementById('theme').onclick = function (e) {
+    var day = document.documentElement.getAttribute('data-theme') === 'dark'
+    L.setTheme(day ? 'day' : 'night'); e.target.textContent = day ? '換夜' : '換晝'
+  }
+
+  function App() {
+    var s = useState(size), b = useState(40), v = useState(65)
+    setSize = s[1]
+    return h('div', { className: 'w' },
+      h(L.RangeSlider, { label: '亮度', value: b[0], onChange: b[1], startIcon: 'moon', endIcon: 'sun', pressedSize: s[0] }),
+      h(L.RangeSlider, { label: '音量', value: v[0], onChange: v[1], size: 'sm', startIcon: 'volume', endIcon: 'none', pressedSize: s[0] })
+    )
+  }
+  L.render(document.getElementById('root'), h(App))
+  show()
+  }
+</script>
+</body>
+</html>

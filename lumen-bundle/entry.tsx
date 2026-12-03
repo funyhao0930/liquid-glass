@@ -23,7 +23,7 @@ export * from '../src/components/liquid-glass/glass-popover'
 export * from '../src/components/liquid-glass/glass-search'
 export * from '../src/components/liquid-glass/glass-select'
 export * from '../src/components/liquid-glass/glass-toast'
-export { RangeSlider } from '../src/components/liquid-glass/controls/RangeSlider'
+import { RangeSlider as LiquidRangeSlider, type RangeSliderProps } from '../src/components/liquid-glass/controls/RangeSlider'
 export { Switch } from '../src/components/liquid-glass/controls/Switch'
 export { Checkbox } from '../src/components/liquid-glass/controls/Checkbox'
 export { PixelIcon, PIXEL_ICONS } from '../src/components/lumen/pixel-icon'
@@ -32,6 +32,14 @@ export { ThemeToggle } from '../src/components/lumen/theme-toggle'
 export { LUMEN_ICONS } from '../src/components/lumen/lumen-icons'
 
 export { React, ReactDOM, createRoot }
+
+/** Lumen's held slider glass, in the slider's design units: about 80% of liquid's 245 × 120 (tuned by eye). */
+export const LUMEN_SLIDER_PRESSED = { w: 197, h: 98 }
+
+/** liquid's RangeSlider with Lumen's smaller held glass; a `pressedSize` you pass still wins. */
+export function RangeSlider(props: RangeSliderProps) {
+  return React.createElement(LiquidRangeSlider, { pressedSize: LUMEN_SLIDER_PRESSED, ...props })
+}
 
 const FONTS = 'https://fonts.googleapis.com/css2?family=Doto:wght@400..900&family=Geist+Mono:wght@400..600&family=Instrument+Sans:wght@400..700&display=swap'
 
