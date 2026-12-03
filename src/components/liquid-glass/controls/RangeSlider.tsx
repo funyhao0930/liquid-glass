@@ -178,7 +178,7 @@ export function RangeSlider({
       {(label || showValue) && (
         <div className="flex items-center justify-between px-1 text-[13px] font-medium">
           <FieldLabel className="text-neutral-900 dark:text-white">{label}</FieldLabel>
-          {showValue && <span className="text-neutral-500 tabular-nums">{Math.round(current)}</span>}
+          {showValue && <span data-glass-num="" className="text-neutral-500 tabular-nums">{Math.round(current)}</span>}
         </div>
       )}
       <Slider

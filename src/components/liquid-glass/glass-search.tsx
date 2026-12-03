@@ -42,7 +42,7 @@ import { Command, CommandEmpty, CommandInput, CommandItem, CommandList, createCo
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 
 import { stepSpring, type Spring } from './engine'
-import { GlassLayer, type GlassMaterial, type GlassOptics } from './glass-layer'
+import { GlassIcon, GlassLayer, type GlassMaterial, type GlassOptics } from './glass-layer'
 
 export type GlassSearchItem = {
   /** Identifies the result inside its layer. */
@@ -191,10 +191,16 @@ const fallback: Record<GlassMaterial, string> = {
 
 const svg = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const
 const Lens = () => (
-  <svg {...svg} className="size-[18px] shrink-0 opacity-60">
-    <circle cx="11" cy="11" r="7" />
-    <path d="m20 20-3.5-3.5" />
-  </svg>
+  <GlassIcon
+    name="search"
+    className="size-[18px] shrink-0 opacity-60"
+    fallback={
+      <svg {...svg} className="size-[18px] shrink-0 opacity-60">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+    }
+  />
 )
 
 // Letters compare without case or accents (ç = c, İ = i), so "sik" finds "Şikâyet".

@@ -38,7 +38,7 @@
 // and bends what really lies behind it. COPY VERBATIM.
 // MIT — https://github.com/bilalgursen/liquid-glass
 
-import { useEffect, useRef } from 'react'
+import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react'
 
 import { drawAround, drawDom } from './dom-snapshot'
 import {
@@ -286,6 +286,18 @@ export const GLASS_CSS = `
 [data-glass-ready] [data-glass-fallback] [data-glass-marquee]{animation:none}
 @media (prefers-reduced-motion:reduce){[data-glass-marquee],[data-glass-in],[data-glass-draw],[data-glass-spin]{animation:none}}
 `
+
+// LUMEN: the kit's own icons can be swapped for a set of yours (Lumen puts dot-matrix ones in).
+// Each is drawn where the kit draws its own, with the class that place gives it; leave a name
+// out and the kit's stroke icon stays. Without a provider nothing changes.
+export type GlassIconName = 'arrow-right' | 'spinner' | 'check' | 'chevron-down' | 'chevron-up' | 'chevron-right' | 'close' | 'search' | 'expand'
+export type GlassIconSet = Partial<Record<GlassIconName, (props: { className?: string }) => ReactNode>>
+export const GlassIconContext = createContext<GlassIconSet>({})
+/** The icon `name` from the nearest GlassIconContext, or `fallback` (the kit's own). */
+export function GlassIcon({ name, className, fallback }: { name: GlassIconName; className?: string; fallback: ReactNode }) {
+  const draw = useContext(GlassIconContext)[name]
+  return <>{draw ? draw({ className }) : fallback}</>
+}
 
 /** Injects GLASS_CSS once (React 19 hoists and dedupes `<style href precedence>`). */
 export function GlassStyles() {

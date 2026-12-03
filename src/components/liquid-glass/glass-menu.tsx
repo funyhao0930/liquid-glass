@@ -61,6 +61,7 @@ import {
 import { Children, useContext, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 
 import { GlassCard } from './glass-card'
+import { GlassIcon } from './glass-layer'
 import { GlassPopupAnchor, GlassPopupContext, GlassPopupSurface, SURFACE_CARD, useGlassPopup } from './glass-popup'
 
 export type GlassMenuProps = MenuProps
@@ -146,9 +147,15 @@ export function GlassMenuCheckboxItem({ children, className = '', ...rest }: Gla
     <MenuCheckboxItem data-glass-item="" className={`${ROW} ${className}`} {...rest}>
       {children}
       <MenuItemIndicator className="ml-auto pl-4">
-        <svg {...icon} strokeWidth={2.4}>
-          <path d="M5 12.5l4.5 4.5L19 7.5" />
-        </svg>
+        <GlassIcon
+          name="check"
+          className="size-4"
+          fallback={
+            <svg {...icon} strokeWidth={2.4}>
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+          }
+        />
       </MenuItemIndicator>
     </MenuCheckboxItem>
   )
@@ -201,9 +208,15 @@ export function GlassMenuSubTrigger({ children, className = '', ...rest }: Glass
   return (
     <MenuSubTrigger data-glass-item="" className={`${ROW} data-[open]:bg-current/10 ${className}`} {...rest}>
       {children}
-      <svg {...icon} className="ml-auto opacity-50 rtl:-scale-x-100">
-        <path d="M9 6l6 6-6 6" />
-      </svg>
+      <GlassIcon
+        name="chevron-right"
+        className="ml-auto size-4 opacity-50 rtl:-scale-x-100"
+        fallback={
+          <svg {...icon} className="ml-auto opacity-50 rtl:-scale-x-100">
+            <path d="M9 6l6 6-6 6" />
+          </svg>
+        }
+      />
     </MenuSubTrigger>
   )
 }

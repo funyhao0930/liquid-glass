@@ -95,3 +95,24 @@
   .lumen-px-off { fill: transparent; }
   .lumen-px-on { fill: CanvasText; }
 }
+
+/* Dot-matrix display (PixelDisplay): 5x7 glyphs, unlit dots stay as a faint ghost. */
+.lumen-pd { display: inline-block; vertical-align: middle; flex: none; overflow: visible; }
+.lumen-pd-dot {
+  fill: var(--lumen-pixel-off, rgba(127, 127, 127, 0.15));
+  transition: fill var(--lumen-duration-pixel-fade, 200ms) var(--lumen-easing-fade, ease-out);
+  transition-delay: calc(var(--d) * var(--lumen-duration-pixel-step, 14ms));
+}
+.lumen-pd-dot.is-on { fill: var(--lumen-pixel-on, currentColor); }
+.lumen-pd.no-ghost .lumen-pd-dot:not(.is-on) { fill: transparent; }
+.lumen-pd.is-lit .lumen-pd-dot.is-on { fill: var(--lumen-accent-ink, currentColor); }
+.lumen-pd.is-lit { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--lumen-rim, currentColor) 70%, transparent)); }
+@media (prefers-reduced-motion: reduce) {
+  .lumen-pd-dot { transition: none !important; }
+}
+@media (forced-colors: active) {
+  .lumen-pd { forced-color-adjust: none; }
+  .lumen-pd-dot { fill: transparent; }
+  .lumen-pd-dot.is-on, .lumen-pd.is-lit .lumen-pd-dot.is-on { fill: CanvasText; }
+  .lumen-pd.is-lit { filter: none; }
+}
