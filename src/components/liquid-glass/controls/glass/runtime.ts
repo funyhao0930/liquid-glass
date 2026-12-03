@@ -257,11 +257,12 @@ function createMaterial(u: ReturnType<typeof createUniforms>, bgTex: any, fgTex:
     // Only lean the fixed studio lighting toward the cursor; a full swing reads as fake.
     const lean = u.lightMix.mul(0.4)
     // LUMEN: with a light source of the page's own (u.source.z = 1) the rim is lit from it alone.
-    const srcDir = normalize(mix(u.source.xy, u.lightDir, clamp(u.lightMix.mul(u.sourceFollow), 0, 1)).add(u.source.xy.mul(1e-3)))
-    const srcCos = dot(sdfDir, srcDir)
-    const srcFace = clamp(srcCos, 0, 1)
-    const srcAway = clamp(srcCos.negate(), 0, 1)
-    const srcRim = pow(srcFace, 2).mul(0.9).add(pow(srcAway, 2).mul(u.source.w))
+    // The cursor's light is blended in by brightness, as liquid's own is (never by turning the way in).
+    const follow = clamp(u.lightMix.mul(u.sourceFollow), 0, 1)
+    const srcCos = dot(sdfDir, u.source.xy)
+    const srcFace = mix(clamp(srcCos, 0, 1), facing, follow)
+    const srcAway = mix(clamp(srcCos.negate(), 0, 1), away, follow)
+    const srcRim = mix(pow(clamp(srcCos, 0, 1), 2).mul(0.9).add(pow(clamp(srcCos.negate(), 0, 1), 2).mul(u.source.w)), pow(facing, 2).mul(0.9).add(pow(away, 2).mul(u.source.w)), follow)
     const rimDir = mix(mix(staticRim, litRim, lean), srcRim, u.source.z)
     const rimFront = mix(mix(right, facing, lean), srcFace, u.source.z)
     const rimBack = mix(mix(left, away, lean), srcAway, u.source.z)

@@ -1434,18 +1434,18 @@ void main() {
   // LUMEN: with a light source of the page's own, the rim is lit from it alone (no studio light).
   vec3 rimWhite = vec3(1.0);
   float bounceSide = down;
-  // The source's way in turns towards the cursor as liquid's own light does (uLightMix is 0 without one).
-  vec2 srcDir = uSource.xy;
-  vec2 srcTurned = mix(uSource.xy, lightDir, clamp(uLightMix * uSourceMore.y, 0.0, 1.0));
-  if (dot(srcTurned, srcTurned) > 1e-4) srcDir = normalize(srcTurned);
+  // The cursor's light is blended in as liquid's own is: by how bright each side is, never by
+  // turning the way in (two ways nearly opposite would add up to nothing and flip in one frame).
+  // uLightMix is 0 where the glass takes no cursor light.
+  float follow = clamp(uLightMix * uSourceMore.y, 0.0, 1.0);
   if (uSource.z > 0.5) {
-    float sc = dot(dir, srcDir);
+    float sc = dot(dir, uSource.xy);
     float sf = clamp(sc, 0.0, 1.0);
     float sa = clamp(-sc, 0.0, 1.0);
-    rimDir = sf * sf * 0.9 + sa * sa * uSource.w;
-    front = sf;
-    back = sa;
-    bounceSide = sa;
+    rimDir = mix(sf * sf * 0.9 + sa * sa * uSource.w, facing * facing * 0.9 + away * away * uSource.w, follow);
+    front = mix(sf, facing, follow);
+    back = mix(sa, away, follow);
+    bounceSide = back;
     rimWhite = uSourceColor * uSourceMore.x;
   }
   // What this point of the glass mirrors. The bevel is a curved mirror: its very edge looks far
@@ -1526,8 +1526,10 @@ void main() {
   // off; glass with no rim light and no line of its own (light cards) gets a 1px one for it.
   if (uSource.z > 0.5 && lineWidth <= 0.0 && uRim < 0.001) lineWidth = uCssPx;
   if (uSource.z > 0.5 && lineWidth > 0.0) {
-    float ld = dot(dir, srcDir);
-    float lineLit = pow(clamp(ld, 0.0, 1.0), 1.5) + pow(clamp(-ld, 0.0, 1.0), 1.5) * uSource.w;
+    float ld = dot(dir, uSource.xy);
+    float lc = dot(dir, lightDir);
+    float lineLit = mix(pow(clamp(ld, 0.0, 1.0), 1.5) + pow(clamp(-ld, 0.0, 1.0), 1.5) * uSource.w,
+                        pow(clamp(lc, 0.0, 1.0), 1.5) + pow(clamp(-lc, 0.0, 1.0), 1.5) * uSource.w, follow);
     lineColor = mix(lineColor, uSourceColor, clamp(lineLit, 0.0, 1.0));
     lineAlpha = max(lineAlpha, clamp(lineLit, 0.0, 1.0) * 0.9);
   }
@@ -1543,8 +1545,9 @@ void main() {
     float toLight = abs(dir.x + dir.y);
     // LUMEN: from the page's light source; its echo on the far side is dimmer.
     if (uSource.z > 0.5) {
-      float sd = dot(dir, srcDir);
-      toLight = 1.41421 * max(sd, -sd * uSource.w * 1.8);
+      float sd = dot(dir, uSource.xy);
+      float cd = dot(dir, lightDir);
+      toLight = 1.41421 * mix(max(sd, -sd * uSource.w * 1.8), max(cd, -cd * uSource.w * 1.8), follow);
     }
     float along = max(-dist, 0.0) / (1.22 * uCssPx * sqrt(max(1.0, toLight)));
     if (along < 1.0) glass = mix(glass, rimWhite, uBezelShine * pow(min(1.0, toLight), 1.5) * (1.0 - pow(along, 1.5)));
