@@ -18,8 +18,8 @@
   },
   "lastChange": {
     "by": "Claude",
-    "at": "2026-12-03T07:01:57Z",
+    "at": "2026-12-03T10:19:15Z",
     "via": "Claude Code",
-    "note": "完整發布：總覽、tokens、封面與 20 個元件"
+    "note": "修預覽：玻璃背景格線改 DOM 線條（閃光整片亮）、ActionButton 文字跑版、ButtonGroup 加大與點陣圖示、GlassSearch 層與結果補圖示"
   }
 }

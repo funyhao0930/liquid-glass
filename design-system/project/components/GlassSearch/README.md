@@ -30,7 +30,7 @@ h(Lumen.GlassSearch, {
 
 | 屬性 | 型別 | 預設 | 說明 |
 | --- | --- | --- | --- |
-| `layers` | `GlassSearchLayer[]` | 必填 | 每層有 `value`、`label`、選用 `icon`，以及 `items` 或非同步的 `search(query, signal)` |
+| `layers` | `GlassSearchLayer[]` | 必填 | 每層有 `value`、`label`、`icon`（必填：欄位旁的水滴裡畫的就是它，沒給水滴會是空的），以及 `items` 或非同步的 `search(query, signal)` |
 | `label` | `string` | 必填 | 欄位的無障礙名稱 |
 | `placeholder` | `string` | 無 | 提示文字 |
 | `onAction` | `(item, layer) => unknown` | 無 | 選取結果時執行；回傳 Promise 會維持進行中，完成後欄位清空 |
@@ -46,7 +46,7 @@ h(Lumen.GlassSearch, {
 
 ## Lumen 外觀
 
-- 搜尋欄的放大鏡換成點陣圖示（PixelIcon）；結果列裡你自己放的圖示照你給的畫。
+- 搜尋欄的放大鏡換成點陣圖示（PixelIcon）；層與結果的圖示也用 PixelIcon（`h(L.PixelIcon, { name: 'home', size: 16 })`），不要混線條圖示。
 - 邊緣亮光跟頁面光源（夜間月光左下、白天陽光右上）。
 
 ## 注意

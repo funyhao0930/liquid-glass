@@ -7,11 +7,15 @@
 <style>
   body { margin: 0; }
   .stage { position: relative; isolation: isolate; min-height: 360px; display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; padding: 24px; overflow: hidden; box-sizing: border-box; }
-  .bg { position: absolute; inset: 0; z-index: -1; color: var(--lumen-ink); background-image: linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px); background-size: 24px 24px; opacity: .08; }
+  /* 格線用一般的 DOM 線條：玻璃拍下背後畫面時讀不到漸層的 opacity，用漸層畫的線會在玻璃裡變成全白 */
+  .bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+  .bg i { position: absolute; background: var(--lumen-ink); opacity: .08; }
   .word { position: absolute; left: 16px; top: 10px; z-index: -1; font: 800 56px/1 var(--lumen-font-display); color: var(--lumen-ink); opacity: .22; }
   #root { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; justify-content: center; }
   .col { display: flex; flex-direction: column; align-items: center; gap: 24px; }
   .w { width: 380px; max-width: 100% }
+  /* 面板往下長：欄位放在上方，結果多時才不會被舞台裁掉 */
+  .stage { align-items: flex-start; padding-top: 88px; }
 </style>
 </head>
 <body>
@@ -19,18 +23,24 @@
 <script>
   var L = window.Lumen, h = L.React.createElement, useState = L.React.useState
   L.enable()
+  // 背景格線：每 24px 一條，橫直各畫到 1440px（舞台 overflow: hidden 會裁掉多的）
+  ;(function (bg) { for (var i = 1; i < 60; i++) { var a = document.createElement('i'), b = document.createElement('i')
+    a.style.cssText = 'left:0;right:0;height:1px;top:' + i * 24 + 'px'; b.style.cssText = 'top:0;bottom:0;width:1px;left:' + i * 24 + 'px'
+    bg.appendChild(a); bg.appendChild(b) } })(document.querySelector('.bg'))
 
+  // 每一層與每個結果都給一個點陣圖示：層的圖示就是欄位旁邊那兩顆水滴裡畫的東西，沒給就是空的
+  function px(name) { return h(L.PixelIcon, { name: name, size: 16 }) }
   var layers = [
-    { value: 'apps', label: '應用程式', items: [
-      { value: 'clock', label: '時鐘', keywords: ['鬧鐘'] },
-      { value: 'weather', label: '天氣' },
-      { value: 'music', label: '音樂', keywords: ['播放'] },
-      { value: 'notes', label: '備忘錄' }
+    { value: 'apps', label: '應用程式', icon: px('home'), items: [
+      { value: 'clock', label: '時鐘', icon: px('clock'), keywords: ['鬧鐘'] },
+      { value: 'weather', label: '天氣', icon: px('sun') },
+      { value: 'music', label: '音樂', icon: px('play'), keywords: ['播放'] },
+      { value: 'notes', label: '備忘錄', icon: px('edit') }
     ] },
-    { value: 'actions', label: '動作', items: [
-      { value: 'night', label: '切換夜間模式', description: '月光模式', keywords: ['暗色'] },
-      { value: 'alarm', label: '新增鬧鐘', keywords: ['日出'] },
-      { value: 'mute', label: '靜音', keywords: ['安靜'] }
+    { value: 'actions', label: '動作', icon: px('spark'), items: [
+      { value: 'night', label: '切換夜間模式', icon: px('moon'), description: '月光模式', keywords: ['暗色'] },
+      { value: 'alarm', label: '新增鬧鐘', icon: px('bell'), keywords: ['日出'] },
+      { value: 'mute', label: '靜音', icon: px('volume'), keywords: ['安靜'] }
     ] }
   ]
   L.render(document.getElementById('root'), h('div', { className: 'w' },
