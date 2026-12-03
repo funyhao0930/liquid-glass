@@ -56,7 +56,21 @@
   function Slider() { var s = R.useState(40); return h('div', { style: { width: 300 } }, h(L.RangeSlider, { label: '亮度', value: s[0], onChange: s[1], startIcon: 'moon', endIcon: 'sun' })) }
   function Check() { var s = R.useState(true); return h(L.Checkbox, { label: '記住這台裝置', checked: s[0], onChange: s[1] }) }
 
+  function Toggle() {
+    var s = R.useState(day)
+    return h(L.ThemeToggle, { checked: s[0], onChange: function (v) { s[1](v); if (!q.has('plain')) L.setTheme(v ? 'day' : 'night'); document.getElementById('mode').textContent = 'Lumen ' + (v ? '晝' : '夜') } })
+  }
+  function Sel() {
+    var s = R.useState('week')
+    return h(L.GlassSelect, { 'aria-label': '範圍', value: s[0], onValueChange: s[1], options: [{ value: 'day', label: '今天' }, { value: 'week', label: '這週' }, { value: 'month', label: '這個月' }] })
+  }
+  var icons = ['moon', 'sun', 'spark', 'check', 'close', 'search', 'arrow-right', 'plus']
   L.render(document.getElementById('root'), h(R.Fragment, null,
+    h(Stage, { name: 'ThemeToggle', word: 'NIGHT' }, h(Toggle)),
+    h(Stage, { name: 'PixelDisplay / PixelIcon' }, h('div', { style: { display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'center' } },
+      h(L.PixelDisplay, { value: '06:42', size: 40, lit: true }),
+      h('div', { style: { display: 'flex', gap: 10 } }, icons.map(function (n) { return h(L.PixelIcon, { key: n, name: n, size: 28 }) })))),
+    h(Stage, { name: 'GlassActionButton / GlassSelect' }, h('div', { style: { display: 'flex', gap: 16, alignItems: 'center' } }, h(L.GlassActionButton, null, '繼續'), h(Sel))),
     h(Stage, { name: 'GlassButton' }, h(L.GlassButton, { size: 'xl', tint: 0 }, '套用主題')),
     h(Stage, { name: 'GlassCard' }, h(L.GlassCard, { className: 'w-64 p-5' }, h('div', { style: { fontWeight: 600 } }, '日落'), h('div', { style: { opacity: .7, fontSize: 14 } }, '距離日落還有 1 小時 05 分'))),
     h(Stage, { name: 'GlassTabs', word: 'WEEK' }, h(Tabs)),

@@ -9,11 +9,27 @@ import { createRoot } from 'react-dom/client'
 import css from './styles.css?inline'
 import { getGlassEngine } from '../src/components/liquid-glass/engine'
 import { lumenControls } from '../src/components/liquid-glass/controls/glass/tokens'
+import { GlassIconContext } from '../src/components/liquid-glass/glass-layer'
+import { LUMEN_ICONS } from '../src/components/lumen/lumen-icons'
 
 export * from '../src/components/liquid-glass'
+// The kit's index leaves these out (each is installed on its own); the bundle carries them all.
+export * from '../src/components/liquid-glass/glass-accordion'
+export * from '../src/components/liquid-glass/glass-button-group'
+export * from '../src/components/liquid-glass/glass-dialog'
+export * from '../src/components/liquid-glass/glass-dropdown-menu'
+export * from '../src/components/liquid-glass/glass-menu'
+export * from '../src/components/liquid-glass/glass-popover'
+export * from '../src/components/liquid-glass/glass-search'
+export * from '../src/components/liquid-glass/glass-select'
+export * from '../src/components/liquid-glass/glass-toast'
 export { RangeSlider } from '../src/components/liquid-glass/controls/RangeSlider'
 export { Switch } from '../src/components/liquid-glass/controls/Switch'
 export { Checkbox } from '../src/components/liquid-glass/controls/Checkbox'
+export { PixelIcon, PIXEL_ICONS } from '../src/components/lumen/pixel-icon'
+export { PixelDisplay } from '../src/components/lumen/pixel-display'
+export { ThemeToggle } from '../src/components/lumen/theme-toggle'
+export { LUMEN_ICONS } from '../src/components/lumen/lumen-icons'
 
 export { React, ReactDOM, createRoot }
 
@@ -82,9 +98,14 @@ export function setLight(light: { angle: number; color: string; back?: number; s
   lumenControls.changed()
 }
 
-/** Mounts `element` into `el` with this bundle's React. */
+/** Lumen's dot-matrix icons in the kit's places (arrow, check, chevrons, search…) for everything inside. */
+export function LumenIcons({ children }: { children?: React.ReactNode }) {
+  return React.createElement(GlassIconContext.Provider, { value: LUMEN_ICONS }, children)
+}
+
+/** Mounts `element` into `el` with this bundle's React, inside LumenIcons. */
 export function render(el: Element, element: React.ReactNode) {
   const root = createRoot(el)
-  root.render(element)
+  root.render(React.createElement(LumenIcons, null, element))
   return root
 }
