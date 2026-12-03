@@ -1,0 +1,39 @@
+<!-- @dsCard group="Display" height=240 subtitle="玻璃卡片" -->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>GlassCard</title>
+<style>
+  body { margin: 0; }
+  .stage { position: relative; isolation: isolate; min-height: 240px; display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; padding: 24px; overflow: hidden; box-sizing: border-box; }
+  .bg { position: absolute; inset: 0; z-index: -1; color: var(--lumen-ink); background-image: linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px); background-size: 24px 24px; opacity: .08; }
+  .word { position: absolute; left: 16px; top: 10px; z-index: -1; font: 800 56px/1 var(--lumen-font-display); color: var(--lumen-ink); opacity: .22; }
+  #root { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; justify-content: center; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  .card { color: var(--lumen-ink); display: flex; flex-direction: column; justify-content: space-between }
+  .big { font: 300 44px/1 var(--lumen-font-sans); letter-spacing: -0.04em }
+  .sm { font: 600 13px/1.4 var(--lumen-font-sans) }
+  .mute { font: 500 12px/1.4 var(--lumen-font-sans); color: var(--lumen-ink-muted) }
+</style>
+</head>
+<body>
+<div class="stage"><div class="bg"></div><div class="word">23°</div><div id="root"></div></div>
+<script>
+  var L = window.Lumen, h = L.React.createElement, useState = L.React.useState
+  L.enable()
+
+  L.render(document.getElementById('root'), h(L.React.Fragment, null,
+    h(L.GlassCard, { className: 'card', style: { width: 176, height: 176, padding: 16 } },
+      h('div', null, h('div', { className: 'sm' }, '台北'), h('div', { className: 'big', 'data-glass-num': '' }, '23°')),
+      h('div', null, h('div', { className: 'sm' }, '多雲時晴'), h('div', { className: 'mute' }, '最高 26° 最低 19°'))),
+    h(L.GlassCard, { className: 'card', style: { width: 240, height: 176, padding: 20 } },
+      h('div', { className: 'sm' }, '明天的光'),
+      h('div', null,
+        h('div', { className: 'sm' }, '日出 06:42'),
+        h('div', { className: 'mute' }, '日落 17:51'),
+        h('div', { className: 'mute' }, '日照 11 小時 9 分')))
+  ))
+</script>
+</body>
+</html>

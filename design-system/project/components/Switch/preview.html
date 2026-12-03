@@ -1,0 +1,34 @@
+<!-- @dsCard group="Inputs" height=200 subtitle="玻璃開關" -->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Switch</title>
+<style>
+  body { margin: 0; }
+  .stage { position: relative; isolation: isolate; min-height: 200px; display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; padding: 24px; overflow: hidden; box-sizing: border-box; }
+  .bg { position: absolute; inset: 0; z-index: -1; color: var(--lumen-ink); background-image: linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px); background-size: 24px 24px; opacity: .08; }
+  .word { position: absolute; left: 16px; top: 10px; z-index: -1; font: 800 56px/1 var(--lumen-font-display); color: var(--lumen-ink); opacity: .22; }
+  #root { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; justify-content: center; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  .w { display: flex; flex-direction: column; gap: 20px }
+</style>
+</head>
+<body>
+<div class="stage"><div class="bg"></div><div class="word">ON</div><div id="root"></div></div>
+<script>
+  var L = window.Lumen, h = L.React.createElement, useState = L.React.useState
+  L.enable()
+
+  function App() {
+    var a = useState(true), b = useState(false)
+    return h('div', { className: 'w' },
+      h(L.Switch, { label: '夜間模式', description: '日落後自動開啟', checked: a[0], onChange: a[1] }),
+      h(L.Switch, { label: '日出鬧鐘', description: '06:42 輕輕叫醒你', checked: b[0], onChange: b[1], size: 'sm' }),
+      h(L.Switch, { label: '低電量模式', checked: false, disabled: true })
+    )
+  }
+  L.render(document.getElementById('root'), h(App))
+</script>
+</body>
+</html>

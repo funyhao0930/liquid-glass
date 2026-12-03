@@ -1,0 +1,42 @@
+<!-- @dsCard group="Overlays" height=360 subtitle="浮在頁面上的玻璃對話框" -->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>GlassDialog</title>
+<style>
+  body { margin: 0; }
+  .stage { position: relative; isolation: isolate; min-height: 360px; display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; padding: 24px; overflow: hidden; box-sizing: border-box; }
+  .bg { position: absolute; inset: 0; z-index: -1; color: var(--lumen-ink); background-image: linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px); background-size: 24px 24px; opacity: .08; }
+  .word { position: absolute; left: 16px; top: 10px; z-index: -1; font: 800 56px/1 var(--lumen-font-display); color: var(--lumen-ink); opacity: .22; }
+  #root { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; justify-content: center; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  .frame { position: relative; isolation: isolate; width: 440px; max-width: 100%; height: 280px; border-radius: 28px; overflow: clip; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 24px; box-sizing: border-box; background: var(--lumen-surface-sunken) }
+  .bars { position: absolute; inset: 0; z-index: -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 18px }
+  .bars span { border-radius: 16px; background: var(--lumen-track) }
+  .bars span:nth-child(3n) { background: var(--lumen-moon); opacity: .6 }
+</style>
+</head>
+<body>
+<div class="stage"><div class="bg"></div><div class="word">06:42</div><div id="root"></div></div>
+<script>
+  var L = window.Lumen, h = L.React.createElement, useState = L.React.useState
+  L.enable()
+
+  L.render(document.getElementById('root'), h('div', { className: 'frame' },
+    h('div', { 'aria-hidden': 'true', className: 'bars' }, [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return h('span', { key: i }) })),
+    h(L.GlassDialog, { modal: 'trap-focus', defaultOpen: true },
+      h(L.GlassDialogTrigger, { size: 'lg' }, '刪除鬧鐘'),
+      h(L.GlassDialogContent, { inline: true },
+        h(L.GlassDialogTitle, null, '刪除 06:42 的鬧鐘？'),
+        h(L.GlassDialogDescription, null, '刪除後明天不會再被叫醒，這個動作無法復原。'),
+        h(L.GlassDialogFooter, null,
+          h(L.GlassDialogClose, null, '保留'),
+          h(L.GlassDialogClose, { variant: 'destructive' }, '刪除')
+        )
+      )
+    )
+  ))
+</script>
+</body>
+</html>

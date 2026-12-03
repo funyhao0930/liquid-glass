@@ -1,0 +1,38 @@
+<!-- @dsCard group="Navigation" height=240 subtitle="分段切換" -->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>GlassTabs</title>
+<style>
+  body { margin: 0; }
+  .stage { position: relative; isolation: isolate; min-height: 240px; display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; padding: 24px; overflow: hidden; box-sizing: border-box; }
+  .bg { position: absolute; inset: 0; z-index: -1; color: var(--lumen-ink); background-image: linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px); background-size: 24px 24px; opacity: .08; }
+  .word { position: absolute; left: 16px; top: 10px; z-index: -1; font: 800 56px/1 var(--lumen-font-display); color: var(--lumen-ink); opacity: .22; }
+  #root { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; justify-content: center; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  .clock { font: 800 56px/1 var(--lumen-font-display); color: var(--lumen-ink); text-align: center }
+  .cap { font: 500 13px var(--lumen-font-sans); color: var(--lumen-ink-muted); text-align: center; margin-top: 6px }
+</style>
+</head>
+<body>
+<div class="stage"><div class="bg"></div><div class="word">06:42</div><div id="root"></div></div>
+<script>
+  var L = window.Lumen, h = L.React.createElement, useState = L.React.useState
+  L.enable()
+
+  var times = { rise: ['06:42', '日出'], noon: ['12:08', '正午'], set: ['17:51', '日落'], night: ['23:00', '深夜'] }
+  function App() {
+    var s = useState('rise'), v = s[0]
+    return h('div', { className: 'col' },
+      h('div', null, h('div', { className: 'clock', 'data-glass-num': '' }, times[v][0]), h('div', { className: 'cap' }, '今天的' + times[v][1])),
+      h(L.GlassTabs, {
+        'aria-label': '時段', size: 'lg', value: v, onValueChange: s[1],
+        options: [{ value: 'rise', label: '日出' }, { value: 'noon', label: '正午' }, { value: 'set', label: '日落' }, { value: 'night', label: '深夜' }]
+      })
+    )
+  }
+  L.render(document.getElementById('root'), h(App))
+</script>
+</body>
+</html>

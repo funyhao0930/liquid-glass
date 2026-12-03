@@ -1,0 +1,33 @@
+<!-- @dsCard group="Overlays" height=340 subtitle="玻璃下拉選單" -->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>GlassSelect</title>
+<style>
+  body { margin: 0; }
+  .stage { position: relative; isolation: isolate; min-height: 340px; display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; padding: 24px; overflow: hidden; box-sizing: border-box; }
+  .bg { position: absolute; inset: 0; z-index: -1; color: var(--lumen-ink); background-image: linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px); background-size: 24px 24px; opacity: .08; }
+  .word { position: absolute; left: 16px; top: 10px; z-index: -1; font: 800 56px/1 var(--lumen-font-display); color: var(--lumen-ink); opacity: .22; }
+  #root { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; justify-content: center; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  .hint { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font: 500 12px var(--lumen-font-sans); color: var(--lumen-ink-muted) }
+</style>
+</head>
+<body>
+<div class="stage"><div class="bg"></div><div class="word">23°</div><div id="root"></div></div>
+<script>
+  var L = window.Lumen, h = L.React.createElement, useState = L.React.useState
+  L.enable()
+
+  function App() {
+    var v = useState(null)
+    return h(L.GlassSelect, {
+      label: '外觀', placeholder: '選擇外觀', value: v[0], onValueChange: v[1],
+      options: [{ value: 'night', label: '夜間' }, { value: 'day', label: '白晝' }, { value: 'auto', label: '依日出日落自動切換' }, { value: 'sch', label: '排程（尚未開放）', disabled: true }]
+    })
+  }
+  L.render(document.getElementById('root'), h(L.React.Fragment, null, h(App), h('div', { className: 'hint' }, '點一下選單展開')))
+</script>
+</body>
+</html>

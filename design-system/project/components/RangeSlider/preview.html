@@ -1,0 +1,33 @@
+<!-- @dsCard group="Inputs" height=220 subtitle="玻璃滑桿" -->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>RangeSlider</title>
+<style>
+  body { margin: 0; }
+  .stage { position: relative; isolation: isolate; min-height: 220px; display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; padding: 24px; overflow: hidden; box-sizing: border-box; }
+  .bg { position: absolute; inset: 0; z-index: -1; color: var(--lumen-ink); background-image: linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px); background-size: 24px 24px; opacity: .08; }
+  .word { position: absolute; left: 16px; top: 10px; z-index: -1; font: 800 56px/1 var(--lumen-font-display); color: var(--lumen-ink); opacity: .22; }
+  #root { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; justify-content: center; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  .w { width: 340px; max-width: 100%; display: flex; flex-direction: column; gap: 28px }
+</style>
+</head>
+<body>
+<div class="stage"><div class="bg"></div><div class="word">40</div><div id="root"></div></div>
+<script>
+  var L = window.Lumen, h = L.React.createElement, useState = L.React.useState
+  L.enable()
+
+  function App() {
+    var b = useState(40), v = useState(65)
+    return h('div', { className: 'w' },
+      h(L.RangeSlider, { label: '亮度', value: b[0], onChange: b[1], startIcon: 'moon', endIcon: 'sun' }),
+      h(L.RangeSlider, { label: '音量', value: v[0], onChange: v[1], size: 'sm', startIcon: 'volume', endIcon: 'none' })
+    )
+  }
+  L.render(document.getElementById('root'), h(App))
+</script>
+</body>
+</html>

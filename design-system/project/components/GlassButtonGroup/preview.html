@@ -1,0 +1,37 @@
+<!-- @dsCard group="Actions" height=240 subtitle="共用一塊玻璃的按鈕組" -->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>GlassButtonGroup</title>
+<style>
+  body { margin: 0; }
+  .stage { position: relative; isolation: isolate; min-height: 240px; display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; padding: 24px; overflow: hidden; box-sizing: border-box; }
+  .bg { position: absolute; inset: 0; z-index: -1; color: var(--lumen-ink); background-image: linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px); background-size: 24px 24px; opacity: .08; }
+  .word { position: absolute; left: 16px; top: 10px; z-index: -1; font: 800 56px/1 var(--lumen-font-display); color: var(--lumen-ink); opacity: .22; }
+  #root { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; justify-content: center; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+</style>
+</head>
+<body>
+<div class="stage"><div class="bg"></div><div class="word">♪</div><div id="root"></div></div>
+<script>
+  var L = window.Lumen, h = L.React.createElement, useState = L.React.useState
+  L.enable()
+
+  L.render(document.getElementById('root'), h('div', { className: 'col' },
+    h(L.GlassButtonGroup, { 'aria-label': '播放控制', size: 'lg' },
+      h(L.GlassButtonGroupItem, null, '上一首'),
+      h(L.GlassButtonGroupItem, null, '播放'),
+      h(L.GlassButtonGroupItem, null, '下一首')
+    ),
+    h(L.GlassButtonGroup, { 'aria-label': '音量', material: 'clear' },
+      h(L.GlassButtonGroupText, null, '音量 40'),
+      h(L.GlassButtonGroupSeparator),
+      h(L.GlassButtonGroupItem, { 'aria-label': '調低' }, '−'),
+      h(L.GlassButtonGroupItem, { 'aria-label': '調高' }, '＋')
+    )
+  ))
+</script>
+</body>
+</html>

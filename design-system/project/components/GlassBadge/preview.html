@@ -1,0 +1,33 @@
+<!-- @dsCard group="Display" height=200 subtitle="玻璃徽章" -->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>GlassBadge</title>
+<style>
+  body { margin: 0; }
+  .stage { position: relative; isolation: isolate; min-height: 200px; display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; padding: 24px; overflow: hidden; box-sizing: border-box; }
+  .bg { position: absolute; inset: 0; z-index: -1; color: var(--lumen-ink); background-image: linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px); background-size: 24px 24px; opacity: .08; }
+  .word { position: absolute; left: 16px; top: 10px; z-index: -1; font: 800 56px/1 var(--lumen-font-display); color: var(--lumen-ink); opacity: .22; }
+  #root { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; justify-content: center; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  .card { position: relative; width: 240px; padding: 20px; box-sizing: border-box; border: 1px solid color-mix(in srgb, var(--lumen-ink) 25%, transparent); border-radius: 24px; color: var(--lumen-ink) }
+  .card b { display: block; font: 700 20px var(--lumen-font-sans) }
+  .card p { margin: 6px 0 0; font: 400 13px/1.5 var(--lumen-font-sans); color: var(--lumen-ink-muted) }
+  .tag { position: absolute; top: -10px; right: -10px; background: var(--lumen-sun); color: var(--lumen-on-rim) }
+  .tag.moon { background: var(--lumen-moon) }
+</style>
+</head>
+<body>
+<div class="stage"><div class="bg"></div><div class="word">NEW</div><div id="root"></div></div>
+<script>
+  var L = window.Lumen, h = L.React.createElement, useState = L.React.useState
+  L.enable()
+
+  L.render(document.getElementById('root'), h(L.React.Fragment, null,
+    h('div', { className: 'card' }, h('b', null, '晨間播放清單'), h('p', null, '用日出的節奏醒來。'), h(L.GlassBadge, { className: 'tag' }, '新')),
+    h('div', { className: 'card' }, h('b', null, '夜間模式'), h('p', null, '月光從左下方照進來。'), h(L.GlassBadge, { className: 'tag moon', speed: 0.8 }, '限時'))
+  ))
+</script>
+</body>
+</html>

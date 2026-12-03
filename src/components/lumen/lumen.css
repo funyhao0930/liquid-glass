@@ -80,6 +80,7 @@
   font-family: var(--lumen-font-display);
   font-weight: 700;
   letter-spacing: 0.02em;
+  color: var(--lumen-ink-muted);
 }
 
 /* Dot-matrix icons (PixelIcon). */
