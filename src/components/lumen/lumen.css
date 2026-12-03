@@ -26,6 +26,7 @@
   color-scheme: dark;
   --lumen-surface: #101114;
   --lumen-surface-sunken: #08090b;
+  --lumen-track: #24252c;
   --lumen-rim: var(--lumen-moon);
   --lumen-rim-core: #e2e0ff;
   --lumen-rim-edge: var(--lumen-moon);
@@ -49,6 +50,7 @@
   color-scheme: light;
   --lumen-surface: #e8e6e1;
   --lumen-surface-sunken: #e3e1dc;
+  --lumen-track: #cfccc5;
   --lumen-rim: var(--lumen-sun);
   --lumen-rim-core: #ffd75e;
   --lumen-rim-edge: #a55400;

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen Liquid Glass — 本機預覽</title>
+<style>
+  /* 本機看 project/components/<名稱>/preview.html：照設計系統頁的做法先載入 bundle，再把預覽的內容放進來。
+     ?c=GlassButton 選元件，&theme=light 看晝，&all 一次看全部（夜晝並排）。 */
+  .lp-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 10px 16px; font: 13px/1.4 system-ui, sans-serif; border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent); }
+  .lp-bar a { color: inherit; }
+  .lp-bar a[aria-current] { font-weight: 700; }
+  .lp-frames { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; padding: 16px; }
+  .lp-frames iframe { width: 100%; border: 1px solid rgba(127, 127, 127, 0.3); border-radius: 12px; }
+</style>
+</head>
+<body>
+<div class="lp-bar" id="bar"></div>
+<div id="mount"></div>
+<script>
+  var COMPONENTS = ['Cover', 'GlassButton', 'GlassActionButton', 'GlassButtonGroup', 'GlassSlideToConfirm', 'GlassTabs', 'GlassAccordion',
+    'GlassCard', 'GlassBadge', 'GlassDropdownMenu', 'GlassPopover', 'GlassMenu', 'GlassDialog', 'GlassSelect', 'GlassSearch',
+    'RangeSlider', 'Switch', 'Checkbox', 'ThemeToggle', 'PixelIcon', 'PixelDisplay']
+  var q = new URLSearchParams(location.search)
+  var name = q.get('c') || 'GlassButton'
+  var theme = q.get('theme') === 'light' ? 'light' : 'dark'
+  var bar = document.getElementById('bar')
+  bar.innerHTML = COMPONENTS.map(function (c) {
+    return '<a href="?c=' + c + '&theme=' + theme + '"' + (c === name && !q.has('all') ? ' aria-current="page"' : '') + '>' + c + '</a>'
+  }).join(' ') + ' · <a href="?c=' + name + '&theme=' + (theme === 'dark' ? 'light' : 'dark') + '">' + (theme === 'dark' ? '換晝' : '換夜') + '</a> · <a href="?all&theme=' + theme + '">全部</a>'
+
+  if (q.has('all')) {
+    // 每個元件各一個 iframe（夜、晝各一），跟設計系統頁一樣是獨立文件
+    var box = document.createElement('div'); box.className = 'lp-frames'
+    COMPONENTS.forEach(function (c) {
+      ['dark', 'light'].forEach(function (t) {
+        var f = document.createElement('iframe'); f.src = '?c=' + c + '&theme=' + t + '&bare'; f.height = 300; f.title = c + ' ' + t
+        box.appendChild(f)
+      })
+    })
+    document.getElementById('mount').appendChild(box)
+  } else {
+    if (q.has('bare')) bar.remove()
+    document.documentElement.setAttribute('data-theme', theme)
+    var s = document.createElement('script')
+    s.src = '../project/components/bundle.js'
+    s.onload = function () {
+      fetch('../project/components/' + name + '/preview.html', { cache: 'no-store' }).then(function (r) { return r.text() }).then(function (html) {
+        var doc = new DOMParser().parseFromString(html, 'text/html')
+        doc.querySelectorAll('head style, head link').forEach(function (el) { document.head.appendChild(el) })
+        var mount = document.getElementById('mount')
+        Array.prototype.slice.call(doc.body.childNodes).forEach(function (n) {
+          if (n.nodeName === 'SCRIPT') {
+            var x = document.createElement('script')
+            if (n.src) x.src = n.getAttribute('src'); else x.textContent = n.textContent
+            mount.appendChild(x)
+          } else mount.appendChild(document.importNode(n, true))
+        })
+      })
+    }
+    document.head.appendChild(s)
+  }
+</script>
+</body>
+</html>

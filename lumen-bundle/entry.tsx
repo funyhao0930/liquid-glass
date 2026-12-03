@@ -74,12 +74,23 @@ lumenControls.tokens = {
   },
 }
 
+/**
+ * Turns Lumen on for the page and keeps whatever `data-theme` it already has (dark = night,
+ * light = day; none = night). lumen.css sets color-scheme from it, so a host that flips
+ * `data-theme` itself (a design-system page) switches night and day without calling setTheme.
+ */
+export function enable() {
+  const html = document.documentElement
+  html.setAttribute('data-lumen', '')
+  if (!html.hasAttribute('data-theme')) html.setAttribute('data-theme', 'dark')
+  lumenControls.changed()
+}
+
 /** Turns Lumen on for the page and picks night (dark) or day (light). */
 export function setTheme(theme: LumenTheme) {
   const html = document.documentElement
   html.setAttribute('data-lumen', '')
   html.setAttribute('data-theme', theme === 'night' ? 'dark' : 'light')
-  html.style.colorScheme = theme === 'night' ? 'dark' : 'light'
   lumenControls.changed()
 }
 

@@ -1,0 +1,25 @@
+<!-- @dsCard group="Actions" height=200 subtitle="玻璃按鈕" -->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>GlassButton</title>
+<style>
+  body { margin: 0; }
+  .stage { position: relative; isolation: isolate; min-height: 200px; display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; padding: 24px; overflow: hidden; }
+  .bg { position: absolute; inset: 0; z-index: -1; color: var(--lumen-ink); background-image: linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px); background-size: 24px 24px; opacity: .08; }
+  .word { position: absolute; left: 16px; top: 10px; z-index: -1; font: 800 56px/1 var(--lumen-font-display); color: var(--lumen-ink); opacity: .22; }
+</style>
+</head>
+<body>
+<div class="stage"><div class="bg"></div><div class="word">06:42</div><div id="root" style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center"></div></div>
+<script>
+  var L = window.Lumen, h = L.React.createElement
+  L.enable()
+  L.render(document.getElementById('root'), h(L.React.Fragment, null,
+    h(L.GlassButton, { size: 'lg' }, '套用主題'),
+    h(L.GlassButton, { size: 'lg', material: 'tinted' }, '繼續')
+  ))
+</script>
+</body>
+</html>
