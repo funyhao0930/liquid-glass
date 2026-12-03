@@ -1,0 +1,90 @@
+// The Lumen Liquid Glass bundle: the whole kit, Lumen's look and React 19 in one script that
+// puts everything on `window.Lumen` (built by `pnpm build:lumen`, see vite.lumen.config.ts).
+// Pages that load it never touch window.React: they build elements with Lumen.React and mount
+// them with Lumen.createRoot, so the React a host page may bring (18) never meets these components.
+import * as React from 'react'
+import * as ReactDOM from 'react-dom'
+import { createRoot } from 'react-dom/client'
+
+import css from './styles.css?inline'
+import { getGlassEngine } from '../src/components/liquid-glass/engine'
+import { lumenControls } from '../src/components/liquid-glass/controls/glass/tokens'
+
+export * from '../src/components/liquid-glass'
+export { RangeSlider } from '../src/components/liquid-glass/controls/RangeSlider'
+export { Switch } from '../src/components/liquid-glass/controls/Switch'
+export { Checkbox } from '../src/components/liquid-glass/controls/Checkbox'
+
+export { React, ReactDOM, createRoot }
+
+const FONTS = 'https://fonts.googleapis.com/css2?family=Doto:wght@400..900&family=Geist+Mono:wght@400..600&family=Instrument+Sans:wght@400..700&display=swap'
+
+// Styles and fonts go in once, when the script loads.
+if (typeof document !== 'undefined' && !document.getElementById('lumen-liquid-glass')) {
+  const style = document.createElement('style')
+  style.id = 'lumen-liquid-glass'
+  style.textContent = css
+  document.head.appendChild(style)
+  const link = document.createElement('link')
+  link.rel = 'stylesheet'
+  link.href = FONTS
+  document.head.appendChild(link)
+}
+
+export type LumenTheme = 'night' | 'day'
+
+// Lumen's warm palette for the three.js controls (Switch, RangeSlider, Checkbox): the track is
+// the sunken well, "on" is the light of the theme.
+lumenControls.tokens = {
+  dark: {
+    surface: '#101114',
+    track: '#24252c',
+    accent: '#8f8cff',
+    accentDeep: '#4b47c9',
+    frostCenter: '#2c2d35',
+    frostEdge: '#1b1c22',
+    text: '#ecebf2',
+    textMuted: '#a3a4ab',
+  },
+  light: {
+    surface: '#e8e6e1',
+    track: '#cfccc5',
+    accent: '#ffa50f',
+    accentDeep: '#a55400',
+    frostCenter: '#fbf8f1',
+    frostEdge: '#e6e2d9',
+    text: '#24221f',
+    textMuted: '#5c5a55',
+  },
+}
+
+/** Turns Lumen on for the page and picks night (dark) or day (light). */
+export function setTheme(theme: LumenTheme) {
+  const html = document.documentElement
+  html.setAttribute('data-lumen', '')
+  html.setAttribute('data-theme', theme === 'night' ? 'dark' : 'light')
+  html.style.colorScheme = theme === 'night' ? 'dark' : 'light'
+  lumenControls.changed()
+}
+
+/** The theme the page is in now. */
+export function theme(): LumenTheme {
+  return document.documentElement.getAttribute('data-theme') === 'dark' ? 'night' : 'day'
+}
+
+/**
+ * Sets the light by hand, over the theme's (a theme switch being dragged): Lumen's angle
+ * (0° up, clockwise) and a colour. `null` gives the light back to the theme.
+ */
+export function setLight(light: { angle: number; color: string; back?: number; strength?: number } | null) {
+  getGlassEngine()?.setSource(light)
+  lumenControls.source = light
+  lumenControls.changed()
+}
+
+/** Mounts `element` into `el` with this bundle's React. */
+export function render(el: Element, element: React.ReactNode) {
+  const root = createRoot(el)
+  root.render(element)
+  return root
+}

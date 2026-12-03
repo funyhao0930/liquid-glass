@@ -1,0 +1,95 @@
+/*
+ * Lumen: a look for the liquid-glass kit. Turned on by `data-lumen` on <html> (LumenProvider or
+ * Lumen.setTheme in the bundle); without it the kit looks exactly as it always has.
+ *
+ * - Night (data-theme="dark"): moonlight, blue-violet, from the lower left (200°).
+ * - Day (data-theme="light"): sunlight, amber, from the upper right (20°).
+ *   Angles are Lumen's: 0° up, clockwise. The engine and the three.js controls read
+ *   --glass-light-angle / --glass-light-color / --glass-light-back from <html>.
+ * - Warm surfaces, Doto for numbers and short English, dot-matrix icons.
+ *
+ * Every token is prefixed --lumen-: the engine reads --glass-tint and --glass-surface itself,
+ * so those names are never used for anything else here.
+ */
+
+:root[data-lumen] {
+  --lumen-moon: #8f8cff;
+  --lumen-sun: #ffa50f;
+  --lumen-on-rim: #15141a;
+  --lumen-font-display: 'Doto', 'Geist Mono', ui-monospace, monospace;
+  --lumen-font-sans: 'Instrument Sans', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  --lumen-font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+/* Night */
+:root[data-lumen][data-theme='dark'] {
+  color-scheme: dark;
+  --lumen-surface: #101114;
+  --lumen-surface-sunken: #08090b;
+  --lumen-rim: var(--lumen-moon);
+  --lumen-rim-core: #e2e0ff;
+  --lumen-rim-edge: var(--lumen-moon);
+  --lumen-ink: #ecebf2;
+  --lumen-ink-muted: #a3a4ab;
+  --lumen-accent-ink: #b7b5ff;
+  --lumen-pixel-on: #f6f6ff;
+  --lumen-pixel-off: rgba(255, 255, 255, 0.13);
+  --lumen-danger: #ff8f80;
+  --lumen-focus: #8f8cff;
+
+  --glass-light-angle: 200;
+  --glass-light-color: #8f8cff;
+  --glass-light-back: 0.2;
+  --glass-light-strength: 2;
+}
+
+/* Day */
+:root[data-lumen]:not([data-theme='dark']) {
+  color-scheme: light;
+  --lumen-surface: #e8e6e1;
+  --lumen-surface-sunken: #e3e1dc;
+  --lumen-rim: var(--lumen-sun);
+  --lumen-rim-core: #ffd75e;
+  --lumen-rim-edge: #a55400;
+  --lumen-ink: #24221f;
+  --lumen-ink-muted: #5c5a55;
+  --lumen-accent-ink: #8a4a00;
+  --lumen-pixel-on: #3a3834;
+  --lumen-pixel-off: rgba(58, 56, 52, 0.14);
+  --lumen-danger: #b3261e;
+  --lumen-focus: #a55400;
+
+  --glass-light-angle: 20;
+  --glass-light-color: #ffa50f;
+  --glass-light-back: 0.2;
+  --glass-light-strength: 2;
+}
+
+:root[data-lumen] body {
+  background: var(--lumen-surface);
+  color: var(--lumen-ink);
+  font-family: var(--lumen-font-sans);
+}
+
+/* Numbers and short status words in the kit (marked data-glass-num) are dot-matrix. */
+:root[data-lumen] [data-glass-num] {
+  font-family: var(--lumen-font-display);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* Dot-matrix icons (PixelIcon). */
+.lumen-px-on { fill: currentColor; }
+.lumen-px-off { fill: var(--lumen-pixel-off, rgba(127, 127, 127, 0.15)); }
+@keyframes lumen-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+.lumen-px-tw { animation: lumen-twinkle 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .lumen-px-tw { animation: none; }
+}
+@media (forced-colors: active) {
+  .lumen-px-off { fill: transparent; }
+  .lumen-px-on { fill: CanvasText; }
+}

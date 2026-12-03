@@ -33,7 +33,7 @@ import {
 
 import { HANDED_ON, LIGHT, stepSpring, type Spring } from '../../engine'
 import type { LensState } from './physics'
-import { glassTokens, hexToRgb, type GlassThemeName, type GlassTokens } from './tokens'
+import { glassTokens, hexToRgb, lumenControls, type GlassThemeName, type GlassTokens } from './tokens'
 
 export type GlassViewSpec = {
   /** Canvas size in CSS px. */
@@ -130,6 +130,9 @@ function createUniforms() {
     // Cursor light: direction from the lens to the pointer and its fade-in amount.
     lightDir: uniform(new THREE.Vector2(0, -1)),
     lightMix: uniform(0),
+    // LUMEN: the page's light source: way in (xy), on (z), far side (w); and its colour.
+    source: uniform(new THREE.Vector4(0, -1, 0, 0)),
+    sourceColor: uniform(new THREE.Vector3(1, 1, 1)),
     // Pointer light: its centre from the lens centre and its radius (design units), and how white.
     light: uniform(new THREE.Vector4(0, 0, 1, 0)),
     fgHide: uniform(0),
@@ -251,11 +254,16 @@ function createMaterial(u: ReturnType<typeof createUniforms>, bgTex: any, fgTex:
     const litRim = pow(facing, 2).mul(0.9).add(pow(away, 2).mul(0.55))
     // Only lean the fixed studio lighting toward the cursor; a full swing reads as fake.
     const lean = u.lightMix.mul(0.4)
-    const rimDir = mix(staticRim, litRim, lean)
-    const rimFront = mix(right, facing, lean)
-    const rimBack = mix(left, away, lean)
+    // LUMEN: with a light source of the page's own (u.source.z = 1) the rim is lit from it alone.
+    const srcCos = dot(sdfDir, u.source.xy)
+    const srcFace = clamp(srcCos, 0, 1)
+    const srcAway = clamp(srcCos.negate(), 0, 1)
+    const srcRim = pow(srcFace, 2).mul(0.9).add(pow(srcAway, 2).mul(u.source.w))
+    const rimDir = mix(mix(staticRim, litRim, lean), srcRim, u.source.z)
+    const rimFront = mix(mix(right, facing, lean), srcFace, u.source.z)
+    const rimBack = mix(mix(left, away, lean), srcAway, u.source.z)
     const warmCool = mix(vec3(0.82, 0.9, 1.08), vec3(1.2, 0.95, 0.78), smoothstep(0.1, -0.5, nx))
-    const rimCol = mix(vec3(1), warmCool, down.mul(0.6)).toVar()
+    const rimCol = mix(mix(vec3(1), u.sourceColor, u.source.z), warmCool, mix(down, srcAway, u.source.z).mul(0.6)).toVar()
     rimCol.assign(mix(rimCol, vec3(0.12, 0.6, 1.2), rimBack.mul(0.85)))
     glass.addAssign(rimCol.mul(rim.mul(rimDir).mul(u.rim).add(fresnel.mul(rimFront).mul(0.02))))
 
@@ -354,11 +362,29 @@ async function createRuntime() {
     }
     wake()
   })
+  // LUMEN: the page's light source, from lumenControls.source or <html>'s --glass-light-*.
+  let cssSource: { angle: number; color: [number, number, number]; back: number; strength: number } | null = null
+  const readSource = () => {
+    const st = getComputedStyle(document.documentElement)
+    const angle = parseFloat(st.getPropertyValue('--glass-light-angle'))
+    const color = st.getPropertyValue('--glass-light-color').trim()
+    const back = parseFloat(st.getPropertyValue('--glass-light-back'))
+    const strength = parseFloat(st.getPropertyValue('--glass-light-strength'))
+    cssSource = Number.isFinite(angle) && color.startsWith('#') ? { angle, color: hexToRgb(color), back: Number.isFinite(back) ? back : 0.2, strength: Number.isFinite(strength) ? strength : 1 } : null
+  }
+  readSource()
+  const sourceNow = () => {
+    const s = lumenControls.source
+    return s ? { angle: s.angle, color: s.color.startsWith('#') ? hexToRgb(s.color) : ([1, 1, 1] as [number, number, number]), back: s.back ?? 0.2, strength: s.strength ?? 1 } : cssSource
+  }
   // Theme switches anywhere re-render every view.
   const themeChanged = () => {
+    readSource() // LUMEN
     views.forEach((v) => (v.dirty = true))
     wake()
   }
+  lumenControls.listeners.add(themeChanged) // LUMEN
+  new MutationObserver(themeChanged).observe(document.documentElement, { attributes: true, attributeFilter: ['style'] }) // LUMEN
   new MutationObserver(themeChanged).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['data-theme'],
@@ -557,7 +583,7 @@ async function createRuntime() {
     const spec = v.spec()
     resizeLayers(v, spec)
     const theme = themeOf(v.canvas)
-    const tokens = glassTokens[theme]
+    const tokens = { ...glassTokens[theme], ...lumenControls.tokens[theme] } // LUMEN: overrides
 
     const bg = v.bgCanvas.getContext('2d')!
     const fg = v.fgCanvas.getContext('2d')!
@@ -600,6 +626,13 @@ async function createRuntime() {
     if (refresh || !v.surface) v.surface = getComputedStyle(v.canvas).getPropertyValue('--glass-surface').trim() || tokens.surface
     setVec3(u.surface, v.surface.startsWith('#') ? v.surface : tokens.surface)
     u.lensOn.value = lens.visible === false ? 0 : 1
+    // LUMEN: Lumen's angle is 0° up and clockwise; the shader's is the screen's.
+    const src = sourceNow()
+    if (src) {
+      const way = ((src.angle - 90) * Math.PI) / 180
+      u.source.value.set(Math.cos(way), Math.sin(way), 1, src.back)
+      u.sourceColor.value.set(src.color[0] * src.strength, src.color[1] * src.strength, src.color[2] * src.strength)
+    } else u.source.value.set(0, -1, 0, 0)
     u.fgHide.value = spec.fgUnderLens ?? 0
     v.lensX = lens.x
     v.lensY = lens.y

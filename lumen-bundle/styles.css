@@ -1,0 +1,10 @@
+@import 'tailwindcss';
+@import '../src/components/lumen/lumen.css';
+
+/* The kit's own classes, Lumen's, and the design system's previews. */
+@source '../src/components/liquid-glass';
+@source '../src/components/lumen';
+@source '../design-system';
+
+/* `dark:` follows <html data-theme="dark">, as on the docs site. */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));

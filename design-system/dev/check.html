@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen Liquid Glass — 光的檢查</title>
+<style>
+  body { margin: 0; padding: 24px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+  .stage { position: relative; isolation: isolate; min-height: 220px; border-radius: 24px; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 32px 24px; }
+  /* 玻璃要有東西可彎：細格線、色塊與點陣字，全部是一般 DOM（引擎畫不出漸層與 filter） */
+  .bg { position: absolute; inset: 0; z-index: -1; }
+  .line-h, .line-v { position: absolute; background: currentColor; opacity: .12; }
+  .blob { position: absolute; border-radius: 999px; }
+  .word { position: absolute; left: 20px; top: 12px; font: 800 64px/1 'Doto', monospace; opacity: .35; }
+  .label { position: absolute; left: 16px; bottom: 10px; font: 500 12px/1 system-ui; opacity: .6; }
+  .bar { display: flex; gap: 12px; margin-bottom: 16px; font: 14px system-ui; align-items: center; }
+  .bar a { color: inherit; }
+</style>
+</head>
+<body>
+<div class="bar"><span id="mode"></span> · <a href="?">夜</a> · <a href="?day">晝</a> · <a href="?plain">liquid 原貌（暗）</a> · <a href="?plain&day">liquid 原貌（亮）</a></div>
+<div class="grid" id="root"></div>
+<script src="../components/bundle.js"></script>
+<script>
+  var q = new URLSearchParams(location.search)
+  var L = window.Lumen, R = L.React, h = R.createElement
+  var day = q.has('day')
+  if (q.has('plain')) {
+    document.documentElement.setAttribute('data-theme', day ? 'light' : 'dark')
+    document.documentElement.style.colorScheme = day ? 'light' : 'dark'
+    document.body.style.background = day ? '#ececee' : '#111113'
+    document.body.style.color = day ? '#0b0b0c' : '#f5f5f7'
+  } else L.setTheme(day ? 'day' : 'night')
+  document.getElementById('mode').textContent = (q.has('plain') ? 'liquid 原貌 ' : 'Lumen ') + (day ? '晝' : '夜')
+
+  function Bg(props) {
+    var kids = []
+    for (var i = 1; i < 8; i++) kids.push(h('span', { key: 'h' + i, className: 'line-h', style: { left: 0, right: 0, top: i * 12.5 + '%', height: 1 } }))
+    for (var j = 1; j < 12; j++) kids.push(h('span', { key: 'v' + j, className: 'line-v', style: { top: 0, bottom: 0, left: j * 8.33 + '%', width: 1 } }))
+    // 色塊用中性灰：引擎會把旁邊的顏色映在邊緣上，彩色的色塊會和光色混在一起
+    kids.push(h('span', { key: 'b1', className: 'blob', style: { width: 120, height: 44, left: '8%', top: '14%', background: '#7a7a80' } }))
+    kids.push(h('span', { key: 'b2', className: 'blob', style: { width: 90, height: 44, right: '8%', bottom: '14%', background: '#7a7a80' } }))
+    kids.push(h('span', { key: 'w', className: 'word' }, props.word || '06:42'))
+    return h('div', { className: 'bg', 'aria-hidden': true }, kids)
+  }
+  function Stage(props) {
+    return h('div', { className: 'stage' }, h(Bg, { word: props.word }), props.children, h('span', { className: 'label' }, props.name))
+  }
+  function Tabs() {
+    var s = R.useState('week')
+    return h(L.GlassTabs, { 'aria-label': 'Range', size: 'lg', value: s[0], onValueChange: s[1], options: [
+      { value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }] })
+  }
+  function Sw() { var s = R.useState(true); return h(L.Switch, { label: '通知', checked: s[0], onChange: s[1] }) }
+  function Slider() { var s = R.useState(40); return h('div', { style: { width: 300 } }, h(L.RangeSlider, { label: '亮度', value: s[0], onChange: s[1], startIcon: 'moon', endIcon: 'sun' })) }
+  function Check() { var s = R.useState(true); return h(L.Checkbox, { label: '記住這台裝置', checked: s[0], onChange: s[1] }) }
+
+  L.render(document.getElementById('root'), h(R.Fragment, null,
+    h(Stage, { name: 'GlassButton' }, h(L.GlassButton, { size: 'xl', tint: 0 }, '套用主題')),
+    h(Stage, { name: 'GlassCard' }, h(L.GlassCard, { className: 'w-64 p-5' }, h('div', { style: { fontWeight: 600 } }, '日落'), h('div', { style: { opacity: .7, fontSize: 14 } }, '距離日落還有 1 小時 05 分'))),
+    h(Stage, { name: 'GlassTabs', word: 'WEEK' }, h(Tabs)),
+    h(Stage, { name: 'Switch' }, h(Sw)),
+    h(Stage, { name: 'RangeSlider' }, h(Slider)),
+    h(Stage, { name: 'Checkbox' }, h(Check))
+  ))
+</script>
+</body>
+</html>
