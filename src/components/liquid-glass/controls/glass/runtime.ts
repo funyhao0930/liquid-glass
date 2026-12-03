@@ -133,6 +133,8 @@ function createUniforms() {
     // LUMEN: the page's light source: way in (xy), on (z), far side (w); and its colour.
     source: uniform(new THREE.Vector4(0, -1, 0, 0)),
     sourceColor: uniform(new THREE.Vector3(1, 1, 1)),
+    // LUMEN: how far the source turns towards the cursor.
+    sourceFollow: uniform(0),
     // Pointer light: its centre from the lens centre and its radius (design units), and how white.
     light: uniform(new THREE.Vector4(0, 0, 1, 0)),
     fgHide: uniform(0),
@@ -255,7 +257,8 @@ function createMaterial(u: ReturnType<typeof createUniforms>, bgTex: any, fgTex:
     // Only lean the fixed studio lighting toward the cursor; a full swing reads as fake.
     const lean = u.lightMix.mul(0.4)
     // LUMEN: with a light source of the page's own (u.source.z = 1) the rim is lit from it alone.
-    const srcCos = dot(sdfDir, u.source.xy)
+    const srcDir = normalize(mix(u.source.xy, u.lightDir, clamp(u.lightMix.mul(u.sourceFollow), 0, 1)).add(u.source.xy.mul(1e-3)))
+    const srcCos = dot(sdfDir, srcDir)
     const srcFace = clamp(srcCos, 0, 1)
     const srcAway = clamp(srcCos.negate(), 0, 1)
     const srcRim = pow(srcFace, 2).mul(0.9).add(pow(srcAway, 2).mul(u.source.w))
@@ -363,19 +366,20 @@ async function createRuntime() {
     wake()
   })
   // LUMEN: the page's light source, from lumenControls.source or <html>'s --glass-light-*.
-  let cssSource: { angle: number; color: [number, number, number]; back: number; strength: number } | null = null
+  let cssSource: { angle: number; color: [number, number, number]; back: number; strength: number; follow: number } | null = null
   const readSource = () => {
     const st = getComputedStyle(document.documentElement)
     const angle = parseFloat(st.getPropertyValue('--glass-light-angle'))
     const color = st.getPropertyValue('--glass-light-color').trim()
     const back = parseFloat(st.getPropertyValue('--glass-light-back'))
     const strength = parseFloat(st.getPropertyValue('--glass-light-strength'))
-    cssSource = Number.isFinite(angle) && color.startsWith('#') ? { angle, color: hexToRgb(color), back: Number.isFinite(back) ? back : 0.2, strength: Number.isFinite(strength) ? strength : 1 } : null
+    const follow = parseFloat(st.getPropertyValue('--glass-light-follow'))
+    cssSource = Number.isFinite(angle) && color.startsWith('#') ? { angle, color: hexToRgb(color), back: Number.isFinite(back) ? back : 0.2, strength: Number.isFinite(strength) ? strength : 1, follow: Number.isFinite(follow) ? follow : 0.5 } : null
   }
   readSource()
   const sourceNow = () => {
     const s = lumenControls.source
-    return s ? { angle: s.angle, color: s.color.startsWith('#') ? hexToRgb(s.color) : ([1, 1, 1] as [number, number, number]), back: s.back ?? 0.2, strength: s.strength ?? 1 } : cssSource
+    return s ? { angle: s.angle, color: s.color.startsWith('#') ? hexToRgb(s.color) : ([1, 1, 1] as [number, number, number]), back: s.back ?? 0.2, strength: s.strength ?? 1, follow: s.follow ?? 0.5 } : cssSource
   }
   // Theme switches anywhere re-render every view.
   const themeChanged = () => {
@@ -632,6 +636,7 @@ async function createRuntime() {
       const way = ((src.angle - 90) * Math.PI) / 180
       u.source.value.set(Math.cos(way), Math.sin(way), 1, src.back)
       u.sourceColor.value.set(src.color[0] * src.strength, src.color[1] * src.strength, src.color[2] * src.strength)
+      u.sourceFollow.value = src.follow
     } else u.source.value.set(0, -1, 0, 0)
     u.fgHide.value = spec.fgUnderLens ?? 0
     v.lensX = lens.x

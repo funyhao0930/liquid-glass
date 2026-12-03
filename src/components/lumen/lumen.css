@@ -41,6 +41,7 @@
   --glass-light-color: #8f8cff;
   --glass-light-back: 0.2;
   --glass-light-strength: 2;
+  --glass-light-follow: 0.5;
 }
 
 /* Day */
@@ -63,6 +64,7 @@
   --glass-light-color: #ffa50f;
   --glass-light-back: 0.2;
   --glass-light-strength: 2;
+  --glass-light-follow: 0.5;
 }
 
 :root[data-lumen] body {

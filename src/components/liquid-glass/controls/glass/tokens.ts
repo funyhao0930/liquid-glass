@@ -41,7 +41,7 @@ export const glassTokens: Record<GlassThemeName, GlassTokens> = {
 
 // LUMEN: a page may light the controls from a source of its own and recolour them. Both are
 // read by the runtime on every render; `lumenControls.changed()` re-renders every control.
-export type GlassSource = { angle: number; color: string; back?: number; strength?: number }
+export type GlassSource = { angle: number; color: string; back?: number; strength?: number; follow?: number }
 export const lumenControls = {
   /** Set by hand (a theme switch being dragged): wins over <html>'s --glass-light-* until set back to null. */
   source: null as GlassSource | null,

@@ -272,10 +272,11 @@ export type GlassEngine = {
    * LUMEN: sets the page's light source by hand (a theme switch being dragged), over what
    * <html>'s `--glass-light-angle` / `--glass-light-color` / `--glass-light-back` say; `null` goes
    * back to them. `angle` in degrees, 0° up and clockwise; `back` is how lit the far side is (0.2);
-   * `strength` × the light (1; --glass-light-strength).
+   * `strength` × the light (1; --glass-light-strength); `follow` how far it turns towards the
+   * cursor on glass that takes cursor light (0.5; --glass-light-follow, 0 = not at all).
    * With no source at all the glass is lit as it always was.
    */
-  setSource: (s: { angle: number; color: string | Rgb; back?: number; strength?: number } | null) => void
+  setSource: (s: { angle: number; color: string | Rgb; back?: number; strength?: number; follow?: number } | null) => void
 }
 
 /** Damped spring. `omega` = speed (rad/s), `zeta` = damping ratio (< 1 bounces). Returns true while moving. */
@@ -850,6 +851,8 @@ uniform float uBezelShine;
 // LUMEN: the page's own light source (GlassSource): xy its way in, z on, w how lit the far side is; and its colour.
 uniform vec4 uSource;
 uniform vec3 uSourceColor;
+// LUMEN: × the light, and how far it turns towards the cursor (where the glass takes cursor light).
+uniform vec2 uSourceMore;
 uniform vec4 uGlow;
 uniform vec2 uGlowHalo;
 uniform float uGlowBlob;
@@ -1431,15 +1434,19 @@ void main() {
   // LUMEN: with a light source of the page's own, the rim is lit from it alone (no studio light).
   vec3 rimWhite = vec3(1.0);
   float bounceSide = down;
+  // The source's way in turns towards the cursor as liquid's own light does (uLightMix is 0 without one).
+  vec2 srcDir = uSource.xy;
+  vec2 srcTurned = mix(uSource.xy, lightDir, clamp(uLightMix * uSourceMore.y, 0.0, 1.0));
+  if (dot(srcTurned, srcTurned) > 1e-4) srcDir = normalize(srcTurned);
   if (uSource.z > 0.5) {
-    float sc = dot(dir, uSource.xy);
+    float sc = dot(dir, srcDir);
     float sf = clamp(sc, 0.0, 1.0);
     float sa = clamp(-sc, 0.0, 1.0);
     rimDir = sf * sf * 0.9 + sa * sa * uSource.w;
     front = sf;
     back = sa;
     bounceSide = sa;
-    rimWhite = uSourceColor;
+    rimWhite = uSourceColor * uSourceMore.x;
   }
   // What this point of the glass mirrors. The bevel is a curved mirror: its very edge looks far
   // out, the way the rim faces there, and the look shortens with depth, down to nothing at the
@@ -1515,6 +1522,15 @@ void main() {
   // Caustic: warm light gathering inside the bottom edge.
   glass += vec3(1.0, 0.92, 0.86) * smoothstep(0.72, 0.98, depth) * down * uCaustic * lit;
 
+  // LUMEN: a line at the rim (a card's) takes the light on the side facing it, even where it is
+  // off; glass with no rim light and no line of its own (light cards) gets a 1px one for it.
+  if (uSource.z > 0.5 && lineWidth <= 0.0 && uRim < 0.001) lineWidth = uCssPx;
+  if (uSource.z > 0.5 && lineWidth > 0.0) {
+    float ld = dot(dir, srcDir);
+    float lineLit = pow(clamp(ld, 0.0, 1.0), 1.5) + pow(clamp(-ld, 0.0, 1.0), 1.5) * uSource.w;
+    lineColor = mix(lineColor, uSourceColor, clamp(lineLit, 0.0, 1.0));
+    lineAlpha = max(lineAlpha, clamp(lineLit, 0.0, 1.0) * 0.9);
+  }
   // Bordered body (outline buttons): a flat line just inside the edge.
   glass = mix(glass, lineColor, smoothstep(-lineWidth - aa, -lineWidth + aa, dist) * lineAlpha);
   // An outline on the very edge, over that line: what is left of the line shows just inside it.
@@ -1527,7 +1543,7 @@ void main() {
     float toLight = abs(dir.x + dir.y);
     // LUMEN: from the page's light source; its echo on the far side is dimmer.
     if (uSource.z > 0.5) {
-      float sd = dot(dir, uSource.xy);
+      float sd = dot(dir, srcDir);
       toLight = 1.41421 * max(sd, -sd * uSource.w * 1.8);
     }
     float along = max(-dist, 0.0) / (1.22 * uCssPx * sqrt(max(1.0, toLight)));
@@ -1819,7 +1835,7 @@ function createEngine(): GlassEngine | null {
 
   // LUMEN: the page's light source, read from <html>'s --glass-light-angle, --glass-light-color
   // and --glass-light-back whenever the theme changes, unless one is set by hand (setSource).
-  let source: { angle: number; color: Rgb; back?: number; strength?: number } | null = null
+  let source: { angle: number; color: Rgb; back?: number; strength?: number; follow?: number } | null = null
   let sourceByHand = false
   const rgbOf = (c: string | Rgb): Rgb => (typeof c === 'string' ? (resolveColor(c).slice(0, 3) as Rgb) : c)
   const readSource = () => {
@@ -1829,7 +1845,9 @@ function createEngine(): GlassEngine | null {
     const color = st.getPropertyValue('--glass-light-color').trim()
     const back = parseFloat(st.getPropertyValue('--glass-light-back'))
     const strength = parseFloat(st.getPropertyValue('--glass-light-strength'))
-    source = Number.isFinite(angle) && color ? { angle, color: rgbOf(color), back: Number.isFinite(back) ? back : undefined, strength: Number.isFinite(strength) ? strength : undefined } : null
+    const follow = parseFloat(st.getPropertyValue('--glass-light-follow'))
+    const num = (n: number) => (Number.isFinite(n) ? n : undefined)
+    source = Number.isFinite(angle) && color ? { angle, color: rgbOf(color), back: num(back), strength: num(strength), follow: num(follow) } : null
   }
   readSource()
 
@@ -2492,9 +2510,12 @@ function createEngine(): GlassEngine | null {
     if (source) {
       const way = ((source.angle - 90) * Math.PI) / 180
       set('uSource', Math.cos(way), Math.sin(way), 1, source.back ?? 0.2)
-      const k = source.strength ?? 1
-      set('uSourceColor', source.color[0] * k, source.color[1] * k, source.color[2] * k)
-    } else set('uSource', 0, -1, 0, 0)
+      set('uSourceColor', source.color[0], source.color[1], source.color[2])
+      set('uSourceMore', source.strength ?? 1, source.follow ?? 0.5)
+    } else {
+      set('uSource', 0, -1, 0, 0)
+      set('uSourceMore', 1, 0)
+    }
     const glow = m.glow ?? flashOf(v)
     set('uGlow', (glow?.x ?? 0) / unit, (glow?.y ?? 0) / unit, (glow?.r ?? 0) / unit, Math.max(0, glow?.amount ?? 0))
     set('uGlowHalo', glow?.halo ? (glow.halo.around === 'blob' && blob ? 2 : 1) : 0, clamp(glow?.halo?.amount ?? 0))
@@ -3015,7 +3036,7 @@ function createEngine(): GlassEngine | null {
     // LUMEN
     setSource: (s) => {
       sourceByHand = s != null
-      if (s) source = { angle: s.angle, color: rgbOf(s.color), back: s.back, strength: s.strength }
+      if (s) source = { angle: s.angle, color: rgbOf(s.color), back: s.back, strength: s.strength, follow: s.follow }
       else readSource()
       for (const v of views) v.dirty = true
       wake()

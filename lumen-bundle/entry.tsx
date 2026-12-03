@@ -76,7 +76,7 @@ export function theme(): LumenTheme {
  * Sets the light by hand, over the theme's (a theme switch being dragged): Lumen's angle
  * (0° up, clockwise) and a colour. `null` gives the light back to the theme.
  */
-export function setLight(light: { angle: number; color: string; back?: number; strength?: number } | null) {
+export function setLight(light: { angle: number; color: string; back?: number; strength?: number; follow?: number } | null) {
   getGlassEngine()?.setSource(light)
   lumenControls.source = light
   lumenControls.changed()
